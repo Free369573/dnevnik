@@ -724,7 +724,8 @@ nav{
   async function api(action, extra){
     var body = { initData: (tg&&tg.initData)||'', action: action };
     if(extra) Object.keys(extra).forEach(function(k){ body[k]=extra[k]; });
-    var r = await fetch('/register', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    var r = await fetch('https://dnevnik-swart.vercel.app/register',
+ {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
     return r.json();
   }
   document.getElementById('btn-start').addEventListener('click', async function(){
