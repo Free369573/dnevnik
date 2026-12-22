@@ -143,30 +143,28 @@ nav{
 }
 .gyhint{font-size:13px; color:var(--muted); font-style:italic; margin:2px 0 4px}
 
-/* --- сворачиваемая карточка --- */
-details.card{padding:0}
-details.card summary{
-  display:flex; justify-content:space-between; align-items:center;
-  padding:18px; cursor:pointer; list-style:none;
-}
-details.card summary::-webkit-details-marker{display:none}
-details.card summary h3{margin:0}
-details.card .arr{color:var(--gold); font-size:15px; transition:transform .2s}
-details.card[open] .arr{transform:rotate(180deg)}
-details.card .cardbody{padding:0 18px 16px}
-
 /* --- шапка и колесо времени --- */
 .miniapp{font-family:'Playfair Display', Georgia, serif; font-style:italic; text-align:center; color:var(--muted); font-size:14px; letter-spacing:1px; margin:0 0 4px}
 .pagetitle{font-family:'Playfair Display', Georgia, serif; text-align:center; color:var(--accent); font-size:15px; letter-spacing:2.5px; text-transform:uppercase; margin:2px 0 14px; position:relative; padding-bottom:9px}
 .pagetitle:after{content:''; position:absolute; left:50%; transform:translateX(-50%); bottom:0; width:64px; height:1px; background:var(--gold)}
-.wheelwrap{position:relative; margin:12px 0 2px}
-.wheelwrap:before,.wheelwrap:after{content:''; position:absolute; left:22%; right:22%; height:1px; background:var(--gold); opacity:.85; z-index:1; pointer-events:none}
+.timewheelwrap{display:flex; gap:12px; align-items:flex-start}
+.timewheelwrap .wheelwrap{flex:1; min-width:0; margin:12px 0 2px}
+.wheelwrap{position:relative}
+.wheelwrap:before,.wheelwrap:after{content:''; position:absolute; left:8%; right:8%; height:1px; background:var(--gold); opacity:.85; z-index:1; pointer-events:none}
 .wheelwrap:before{top:calc(50% - 21px)}
 .wheelwrap:after{bottom:calc(50% - 21px)}
 .wheel{height:168px; overflow-y:auto; scroll-snap-type:y mandatory; -webkit-overflow-scrolling:touch; padding:63px 0}
 .wheel .wh{height:42px; scroll-snap-align:center; display:flex; align-items:center; justify-content:center; font-size:19px; color:var(--muted); font-family:'Playfair Display', Georgia, serif; cursor:pointer; transition:color .15s}
 .wheel .wh.on{color:var(--accent); font-weight:700; font-size:21px}
 .remnote{min-height:1.5em}
+
+/* --- сворачиваемый блок Фокус --- */
+.focushead{width:100%; background:none; border:none; padding:0; margin:0; display:flex; justify-content:space-between; align-items:center; cursor:pointer; text-align:left}
+.focushead h3{margin:0}
+.focusarrow{color:var(--gold); font-size:16px; transition:transform .2s}
+.focuscard.open .focusarrow{transform:rotate(180deg)}
+.focusbody{display:none; padding-top:12px}
+.focuscard.open .focusbody{display:block}
 </style>
 </head>
 <body>
@@ -185,24 +183,24 @@ details.card .cardbody{padding:0 18px 16px}
       <p>В этой методологии мы исходим из простого, но очень важного понимания: одного желания или одного действия недостаточно, чтобы в жизни действительно что-то изменилось.</p>
       <p>Результат появляется тогда, когда мы одновременно работаем и с внутренним состоянием, и с конкретными шагами в реальности.</p>
     </div>
-    <details class="card" id="focuscard">
-      <summary><h3>Фокус</h3><span class="arr">▾</span></summary>
-      <div class="cardbody">
+    <div class="card focuscard" id="focuscard">
+      <button class="focushead" id="focushead"><h3>Фокус</h3><span class="focusarrow">▾</span></button>
+      <div class="focusbody">
         <p>Даже спортсмены, помимо ежедневных тренировок, постоянно представляют пьедестал и свои победы.</p>
         <p>Когда мы уделяем чему-то повышенное внимание — мы начинаем чаще замечать это в окружающем мире. Это феномен Баадера–Майнхоф: так работает фокус.</p>
         <p>Суть в том, чтобы менять своё восприятие и внимание, увеличивая концентрацию на желаемых событиях и ситуациях.</p>
         <p class="q">А там, где фокус — там и результат.</p>
         <p>Когда мы каждый день возвращаем внимание к точке Б, мы приучаем свой мозг и своё восприятие к новой реальности. Мозг начинает находить возможности, совпадения и ресурсы — то, что раньше было невидимо.</p>
       </div>
-    </details>
+    </div>
     <div class="card">
-      <p><b>Именно поэтому методология целей на год строится по такой формуле достижения успеха:</b></p>
-      <p><b><span style="color:#B08A47;">✦</span> Дневник самопрограммирования</b></p>
-      <p><b><span style="color:#B08A47;">✦</span> Годовые цели</b></p>
-      <p><b><span style="color:#B08A47;">✦</span> Месячные цели</b></p>
+      <p><b>Именно поэтому методология целей на 2026 год строится по такой формуле достижения успеха:</b></p>
+      <p><b><span style="color:var(--gold)">✦</span> Дневник самопрограммирования</b></p>
+      <p><b><span style="color:var(--gold)">✦</span> Годовые цели</b></p>
+      <p><b><span style="color:var(--gold)">✦</span> Месячные цели</b></p>
       <p>— Дневник самопрограммирования и медитации отвечают за состояние — за то, из какой точки мы живём, принимаем решения и взаимодействуем с миром</p>
       <p>— Годовые и месячные цели — это уже действия, которые мы совершаем в материальной реальности</p>
-      <p><b>Когда состояние и действия соединяются, появляется ощущение целостности и именно в этой точке начинают происходить реальные изменения</b> <span style="color:#7B2D3B;">♥</span></p>
+      <p><b>Когда состояние и действия соединяются, появляется ощущение целостности и именно в этой точке начинают происходить реальные изменения</b> <span style="color:var(--accent)">♥</span></p>
     </div>
     <div class="card">
       <h3>Запретов нет</h3>
@@ -212,10 +210,10 @@ details.card .cardbody{padding:0 18px 16px}
     <div class="card">
       <h3>Как устроен дневник</h3>
       <p><i>Дневник — это шаги к точке Б: каждый блок ведёт тебя к той версии себя, которую ты описываешь как свою лучшую.</i></p>
-      <p><b><span style="color:#B08A47;">✦</span> «Сегодня»</b> — сердце практики: благодарности, победа дня, шаг к точке Б и чудо дня. Заполняется каждый день.</p>
-      <p><b><span style="color:#B08A47;">✦</span> «Точка Б»</b> — твой идеальный день через год. Пишется только один раз — в начале заполнения дневника.</p>
-      <p><b><span style="color:#B08A47;">✦</span> «Цели»</b> — цели года по сферам и месяц с финансами и фокусом. Внутри живёт «Бонус ✦» — денежная ходьба.</p>
-      <p><b><span style="color:#B08A47;">✦</span> «Архив»</b> — все твои записи по датам: видно путь.</p>
+      <p><b><span style="color:var(--gold)">✦</span> «Сегодня»</b> — сердце практики: благодарности, победа дня, шаг к точке Б и чудо дня. Заполняется каждый день.</p>
+      <p><b><span style="color:var(--gold)">✦</span> «Точка Б»</b> — твой идеальный день через год. Пишется только один раз — в начале заполнения дневника.</p>
+      <p><b><span style="color:var(--gold)">✦</span> «Цели»</b> — цели года по сферам и месяц с финансами и фокусом. Внутри живёт «Бонус ✦» — денежная ходьба.</p>
+      <p><b><span style="color:var(--gold)">✦</span> «Архив»</b> — все твои записи по датам: видно путь.</p>
     </div>
     <div class="card">
       <label class="fld">Ваше имя</label>
@@ -225,48 +223,50 @@ details.card .cardbody{padding:0 18px 16px}
     <div class="card">
       <h3>Напоминание о практике</h3>
       <p class="note">Выберите удобное время (по Москве). Бот пришлёт сообщение с кнопкой «Открыть дневник» в выбранное время каждый день.</p>
-      <div class="wheelwrap">
-        <div class="wheel" id="remwheel-h">
-          <div class="wh" data-v="0">0:00</div>
-          <div class="wh" data-v="1">1:00</div>
-          <div class="wh" data-v="2">2:00</div>
-          <div class="wh" data-v="3">3:00</div>
-          <div class="wh" data-v="4">4:00</div>
-          <div class="wh" data-v="5">5:00</div>
-          <div class="wh" data-v="6">6:00</div>
-          <div class="wh" data-v="7">7:00</div>
-          <div class="wh" data-v="8">8:00</div>
-          <div class="wh" data-v="9">9:00</div>
-          <div class="wh" data-v="10">10:00</div>
-          <div class="wh" data-v="11">11:00</div>
-          <div class="wh" data-v="12">12:00</div>
-          <div class="wh" data-v="13">13:00</div>
-          <div class="wh" data-v="14">14:00</div>
-          <div class="wh" data-v="15">15:00</div>
-          <div class="wh" data-v="16">16:00</div>
-          <div class="wh" data-v="17">17:00</div>
-          <div class="wh" data-v="18">18:00</div>
-          <div class="wh" data-v="19">19:00</div>
-          <div class="wh" data-v="20">20:00</div>
-          <div class="wh" data-v="21">21:00</div>
-          <div class="wh" data-v="22">22:00</div>
-          <div class="wh" data-v="23">23:00</div>
+      <div class="timewheelwrap">
+        <div class="wheelwrap">
+          <div class="wheel" id="wh-hour">
+            <div class="wh" data-v="0">0:00</div>
+            <div class="wh" data-v="1">1:00</div>
+            <div class="wh" data-v="2">2:00</div>
+            <div class="wh" data-v="3">3:00</div>
+            <div class="wh" data-v="4">4:00</div>
+            <div class="wh" data-v="5">5:00</div>
+            <div class="wh" data-v="6">6:00</div>
+            <div class="wh" data-v="7">7:00</div>
+            <div class="wh" data-v="8">8:00</div>
+            <div class="wh" data-v="9">9:00</div>
+            <div class="wh" data-v="10">10:00</div>
+            <div class="wh" data-v="11">11:00</div>
+            <div class="wh" data-v="12">12:00</div>
+            <div class="wh" data-v="13">13:00</div>
+            <div class="wh" data-v="14">14:00</div>
+            <div class="wh" data-v="15">15:00</div>
+            <div class="wh" data-v="16">16:00</div>
+            <div class="wh" data-v="17">17:00</div>
+            <div class="wh" data-v="18">18:00</div>
+            <div class="wh" data-v="19">19:00</div>
+            <div class="wh" data-v="20">20:00</div>
+            <div class="wh" data-v="21">21:00</div>
+            <div class="wh" data-v="22">22:00</div>
+            <div class="wh" data-v="23">23:00</div>
+          </div>
         </div>
-      </div>
-      <div class="wheelwrap">
-        <div class="wheel" id="remwheel-m">
-          <div class="wh" data-v="0">00</div>
-          <div class="wh" data-v="5">05</div>
-          <div class="wh" data-v="10">10</div>
-          <div class="wh" data-v="15">15</div>
-          <div class="wh" data-v="20">20</div>
-          <div class="wh" data-v="25">25</div>
-          <div class="wh" data-v="30">30</div>
-          <div class="wh" data-v="35">35</div>
-          <div class="wh" data-v="40">40</div>
-          <div class="wh" data-v="45">45</div>
-          <div class="wh" data-v="50">50</div>
-          <div class="wh" data-v="55">55</div>
+        <div class="wheelwrap">
+          <div class="wheel" id="wh-min">
+            <div class="wh" data-v="0">00</div>
+            <div class="wh" data-v="5">05</div>
+            <div class="wh" data-v="10">10</div>
+            <div class="wh" data-v="15">15</div>
+            <div class="wh" data-v="20">20</div>
+            <div class="wh" data-v="25">25</div>
+            <div class="wh" data-v="30">30</div>
+            <div class="wh" data-v="35">35</div>
+            <div class="wh" data-v="40">40</div>
+            <div class="wh" data-v="45">45</div>
+            <div class="wh" data-v="50">50</div>
+            <div class="wh" data-v="55">55</div>
+          </div>
         </div>
       </div>
       <p class="note remnote" id="remnote" style="text-align:center; margin-top:8px">Прокрутите колёса и выберите время</p>
@@ -522,6 +522,11 @@ details.card .cardbody{padding:0 18px 16px}
     return (h<6?'Доброй ночи':(h<12?'Доброе утро':(h<18?'Добрый день':'Добрый вечер')))+', '+(get('dn_name')||'дорогая')+'!';
   }
 
+  // ---- сворачиваемый Фокус ----
+  document.getElementById('focushead').addEventListener('click', function(){
+    document.getElementById('focuscard').classList.toggle('open');
+  });
+
   // ---- примеры ----
   var EX = {
     ex_state: {t:'Что сегодня приблизит меня к точке В', h:'<ul class="clean"><li>Медитация 10 минут утром</li><li>Прогулка без телефона по парку</li><li>Честный разговор, который давно откладывала</li><li>Один час на своё дело — без уведомлений</li><li>Улыбнуться себе перед зеркалом и сказать: я в порядке</li></ul><p class="note">Главное — из состояния, а не «из долженствования». Прислушайтесь: что откликается именно сегодня?</p>'},
@@ -588,7 +593,6 @@ details.card .cardbody{padding:0 18px 16px}
     document.getElementById('inp-month').value = get('dn_gm_month', today.toLocaleDateString('ru-RU',{month:'long', year:'numeric'}));
     document.getElementById('inp-km').value = get('dn_bn_km','');
     document.getElementById('inp-sum').value = get('dn_bn_sum','');
-    document.getElementById('inp-month').dispatchEvent(new Event('input'));
   }
   function persistField(el){
     var key = el.getAttribute('data-f');
@@ -603,7 +607,6 @@ details.card .cardbody{padding:0 18px 16px}
   });
   var mInp = document.getElementById('inp-month');
   mInp.addEventListener('input', function(){ set('dn_gm_month', mInp.value); });
-  mInp.addEventListener('change', function(){ set('dn_gm_month', mInp.value); });
 
   // годовые подсказки в месяце
   function refreshHints(){
@@ -648,55 +651,69 @@ details.card .cardbody{padding:0 18px 16px}
     });
   });
 
-  // напоминания — колёса времени: часы (0–23) и минуты (0–55, шаг 5)
+  // напоминания — два колеса: часы слева, минуты справа
   var remHour = get('dn_rem_hour','');
-  var remMin = get('dn_rem_min','0');
+  var remMin = get('dn_rem_min','');
   var remNote = document.getElementById('remnote');
   function labelTime(){
-    if(remHour==='') return 'Прокрутите колёса и выберите время';
-    var mm = String(remMin).length<2 ? '0'+remMin : String(remMin);
-    return 'Напоминание будет приходить каждый день в '+remHour+':'+mm;
+    if(remHour===''){ remNote.textContent = 'Прокрутите колёса и выберите время'; return; }
+    var mm = (remMin==='' ? '00' : String(remMin).padStart(2,'0'));
+    remNote.textContent = 'Напоминание будет приходить каждый день в '+String(remHour).padStart(2,'0')+':'+mm;
   }
-  function setupWheel(wheelEl, getV, setV){
-    var items = wheelEl.querySelectorAll('.wh');
-    function centerOffset(it){ return it.offsetTop - (wheelEl.clientHeight - it.offsetHeight)/2; }
-    function paint(v){
-      items.forEach(function(it){ it.classList.toggle('on', it.getAttribute('data-v')===String(v)); });
-    }
-    function fromCenter(){
-      var cr = wheelEl.getBoundingClientRect();
-      var cy = cr.top + cr.height/2, best=null, bd=1e9;
-      items.forEach(function(it){
+  function makeWheel(w){
+    var timer;
+    function items(){ return w.querySelectorAll('.wh'); }
+    function paint(v){ items().forEach(function(it){ it.classList.toggle('on', it.getAttribute('data-v')===String(v)); }); }
+    function centerOffset(it){ return it.offsetTop - (w.clientHeight - it.offsetHeight)/2; }
+    function setFromCenter(){
+      var cr = w.getBoundingClientRect();
+      var cy = cr.top + cr.height/2;
+      var best=null, bd=1e9;
+      items().forEach(function(it){
         var r = it.getBoundingClientRect();
         var d = Math.abs((r.top + r.height/2) - cy);
         if(d<bd){ bd=d; best=it; }
       });
       if(best){
         var v = best.getAttribute('data-v');
-        setV(v); paint(v);
-        remNote.textContent = labelTime();
+        paint(v);
+        if(String(w===document.getElementById('wh-hour')?remHour:remMin)!==String(v)){
+          if(w===document.getElementById('wh-hour')){ remHour=v; set('dn_rem_hour', v); }
+          else { remMin=v; set('dn_rem_min', v); }
+        }
+        labelTime();
       }
     }
-    var tm;
-    wheelEl.addEventListener('scroll', function(){ clearTimeout(tm); tm=setTimeout(fromCenter,90); });
-    items.forEach(function(it){
+    w.addEventListener('scroll', function(){
+      clearTimeout(timer);
+      timer = setTimeout(setFromCenter, 90);
+    });
+    items().forEach(function(it){
       it.addEventListener('click', function(){
         var v = it.getAttribute('data-v');
-        setV(v); paint(v); remNote.textContent = labelTime();
-        try{ wheelEl.scrollTo({ top: centerOffset(it), behavior:'smooth' }); }
-        catch(e){ wheelEl.scrollTop = centerOffset(it); }
+        if(w===document.getElementById('wh-hour')){ remHour=v; set('dn_rem_hour', v); }
+        else { remMin=v; set('dn_rem_min', v); }
+        paint(v);
+        labelTime();
+        try{ w.scrollTo({ top: centerOffset(it), behavior:'smooth' }); }
+        catch(e){ w.scrollTop = centerOffset(it); }
       });
     });
-    var sel = wheelEl.querySelector('.wh[data-v="'+getV()+'"]');
-    if(sel){ wheelEl.scrollTop = centerOffset(sel); paint(getV()); }
+    return { paint: paint, scrollTo: centerOffset };
   }
-  setupWheel(document.getElementById('remwheel-h'),
-    function(){ return remHour; },
-    function(v){ remHour = v; set('dn_rem_hour', v); });
-  setupWheel(document.getElementById('remwheel-m'),
-    function(){ return remMin; },
-    function(v){ remMin = v; set('dn_rem_min', v); });
-  remNote.textContent = labelTime();
+  var whH = document.getElementById('wh-hour');
+  var whM = document.getElementById('wh-min');
+  var apiH = makeWheel(whH);
+  var apiM = makeWheel(whM);
+  if(remHour!==''){
+    var s1 = whH.querySelector('.wh[data-v="'+remHour+'"]');
+    if(s1){ whH.scrollTop = apiH.scrollTo(s1); apiH.paint(remHour); }
+  }
+  if(remMin!==''){
+    var s2 = whM.querySelector('.wh[data-v="'+remMin+'"]');
+    if(s2){ whM.scrollTop = apiM.scrollTo(s2); apiM.paint(remMin); }
+  }
+  labelTime();
 
   async function api(action, extra){
     var body = { initData: (tg&&tg.initData)||'', action: action };
@@ -707,10 +724,12 @@ details.card .cardbody{padding:0 18px 16px}
   document.getElementById('btn-start').addEventListener('click', async function(){
     if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так бот узнает, кому писать'); return; }
     try{
-      var extra = {};
-      if(remHour!==''){ extra.hour = remHour; extra.minute = remMin; }
+      var extra = null;
+      if(remHour!=='') extra = { hour: remHour, minute: (remMin===''?0:remMin) };
       var res = await api('start', extra);
-      if(res.ok) toast('Приветствие от бота уже в чате ✨ (start у @'+(res.bot||'бота')+')');
+      if(res.ok){
+        toast(remHour!=='' ? 'Готово! Напоминание придёт в '+String(remHour).padStart(2,'0')+':'+(remMin===''?'00':String(remMin).padStart(2,'0'))+' каждый день ✨' : 'Приветствие от бота уже в чате ✨');
+      }
       else toast(res.error || 'Не получилось — проверьте токен бота');
     }catch(e){ toast('Сеть недоступна — попробуйте ещё раз'); }
   });
