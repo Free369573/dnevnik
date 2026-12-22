@@ -1,4 +1,4 @@
-import { list, get } from "@vercel/blob";
+import { list, download } from "@vercel/blob";
 
 // Рассылает напоминания тем, чей час и минута совпали с текущим временем по Москве.
 export default async function handler(req, res) {
@@ -21,9 +21,9 @@ export default async function handler(req, res) {
 
   for (const b of blobs) {
     try {
-      const result = await get(b.pathname, { access: "private" });
-      const file = result.blob || result;
-      const s = JSON.parse(await file.text());
+      const r2 = await download(b.pathname);
+      const s = JSON.parse(await r2.text());
+
       console.log(`REMINDER запись: ${b.pathname} -> время ${s.hour ?? s.time}:${s.minute ?? ""}, id=${s.id}, name=${s.name}`);
 
       const h = Number(s.hour ?? (s.time ? String(s.time).split(":")[0] : NaN));
