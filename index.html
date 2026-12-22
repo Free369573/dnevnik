@@ -143,6 +143,18 @@ nav{
 }
 .gyhint{font-size:13px; color:var(--muted); font-style:italic; margin:2px 0 4px}
 
+/* --- сворачиваемая карточка --- */
+details.card{padding:0}
+details.card summary{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:18px; cursor:pointer; list-style:none;
+}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary h3{margin:0}
+details.card .arr{color:var(--gold); font-size:15px; transition:transform .2s}
+details.card[open] .arr{transform:rotate(180deg)}
+details.card .cardbody{padding:0 18px 16px}
+
 /* --- шапка и колесо времени --- */
 .miniapp{font-family:'Playfair Display', Georgia, serif; font-style:italic; text-align:center; color:var(--muted); font-size:14px; letter-spacing:1px; margin:0 0 4px}
 .pagetitle{font-family:'Playfair Display', Georgia, serif; text-align:center; color:var(--accent); font-size:15px; letter-spacing:2.5px; text-transform:uppercase; margin:2px 0 14px; position:relative; padding-bottom:9px}
@@ -170,12 +182,27 @@ nav{
   <section id="tab-about">
     <div class="sub">зачем он нужен и как им пользоваться</div>
     <div class="card">
-      <h3>Фокус</h3>
-      <p>Даже спортсмены, помимо ежедневных тренировок, постоянно представляют пьедестал и свои победы.</p>
-      <p>Когда мы уделяем чему-то повышенное внимание — мы начинаем чаще замечать это в окружающем мире. Это феномен Баадера–Майнхоф: так работает фокус.</p>
-      <p>Суть в том, чтобы менять своё восприятие и внимание, увеличивая концентрацию на желаемых событиях и ситуациях.</p>
-      <p class="q">А там, где фокус — там и результат.</p>
-      <p>Когда мы каждый день возвращаем внимание к точке Б, мы приучаем свой мозг и своё восприятие к новой реальности. Мозг начинает находить возможности, совпадения и ресурсы — то, что раньше было невидимо.</p>
+      <p>В этой методологии мы исходим из простого, но очень важного понимания: одного желания или одного действия недостаточно, чтобы в жизни действительно что-то изменилось.</p>
+      <p>Результат появляется тогда, когда мы одновременно работаем и с внутренним состоянием, и с конкретными шагами в реальности.</p>
+    </div>
+    <details class="card" id="focuscard">
+      <summary><h3>Фокус</h3><span class="arr">▾</span></summary>
+      <div class="cardbody">
+        <p>Даже спортсмены, помимо ежедневных тренировок, постоянно представляют пьедестал и свои победы.</p>
+        <p>Когда мы уделяем чему-то повышенное внимание — мы начинаем чаще замечать это в окружающем мире. Это феномен Баадера–Майнхоф: так работает фокус.</p>
+        <p>Суть в том, чтобы менять своё восприятие и внимание, увеличивая концентрацию на желаемых событиях и ситуациях.</p>
+        <p class="q">А там, где фокус — там и результат.</p>
+        <p>Когда мы каждый день возвращаем внимание к точке Б, мы приучаем свой мозг и своё восприятие к новой реальности. Мозг начинает находить возможности, совпадения и ресурсы — то, что раньше было невидимо.</p>
+      </div>
+    </details>
+    <div class="card">
+      <p><b>Именно поэтому методология целей на 2026 год строится по такой формуле достижения успеха:</b></p>
+      <p><b><span style="color:#B08A47;">✦</span> Дневник самопрограммирования</b></p>
+      <p><b><span style="color:#B08A47;">✦</span> Годовые цели</b></p>
+      <p><b><span style="color:#B08A47;">✦</span> Месячные цели</b></p>
+      <p>— Дневник самопрограммирования и медитации отвечают за состояние — за то, из какой точки мы живём, принимаем решения и взаимодействуем с миром</p>
+      <p>— Годовые и месячные цели — это уже действия, которые мы совершаем в материальной реальности</p>
+      <p><b>Когда состояние и действия соединяются, появляется ощущение целостности и именно в этой точке начинают происходить реальные изменения</b> <span style="color:#7B2D3B;">♥</span></p>
     </div>
     <div class="card">
       <h3>Запретов нет</h3>
@@ -184,14 +211,11 @@ nav{
     </div>
     <div class="card">
       <h3>Как устроен дневник</h3>
-      <p><b>«Сегодня»</b> — ежедневная практика: состояние, благодарности, шаги к точке В.</p>
-      <p><b>«Точка Б»</b> — идеальный день через год и баланс всех шести сфер жизни.</p>
-      <p><b>«Цели»</b> — годовые и месячные цели по методологии, плюс бонус — денежная ходьба.</p>
-      <p>Когда состояние и действия соединяются, появляется ощущение целостности — и именно в этой точке начинают происходить реальные изменения.</p>
-    </div>
-    <div class="card">
-      <h3>Комьюнити</h3>
-      <p>Делитесь мыслями и открытиями с комьюнити — это усиливает практику и помогает увидеть, как меняется жизнь с каждым днём.</p>
+      <p><i>Дневник — это шаги к точке Б: каждый блок ведёт тебя к той версии себя, которую ты описываешь как свою лучшую.</i></p>
+      <p><b><span style="color:#B08A47;">✦</span> «Сегодня»</b> — сердце практики: благодарности, победа дня, шаг к точке Б и чудо дня. Заполняется каждый день.</p>
+      <p><b><span style="color:#B08A47;">✦</span> «Точка Б»</b> — твой идеальный день через год. Пишется только один раз — в начале заполнения дневника.</p>
+      <p><b><span style="color:#B08A47;">✦</span> «Цели»</b> — цели года по сферам и месяц с финансами и фокусом. Внутри живёт «Бонус ✦» — денежная ходьба.</p>
+      <p><b><span style="color:#B08A47;">✦</span> «Архив»</b> — все твои записи по датам: видно путь.</p>
     </div>
     <div class="card">
       <label class="fld">Ваше имя</label>
@@ -202,37 +226,52 @@ nav{
       <h3>Напоминание о практике</h3>
       <p class="note">Выберите удобное время (по Москве). Бот пришлёт сообщение с кнопкой «Открыть дневник» в выбранное время каждый день.</p>
       <div class="wheelwrap">
-        <div class="wheel" id="remwheel">
-          <div class="wh" data-h="0">0:00</div>
-          <div class="wh" data-h="1">1:00</div>
-          <div class="wh" data-h="2">2:00</div>
-          <div class="wh" data-h="3">3:00</div>
-          <div class="wh" data-h="4">4:00</div>
-          <div class="wh" data-h="5">5:00</div>
-          <div class="wh" data-h="6">6:00</div>
-          <div class="wh" data-h="7">7:00</div>
-          <div class="wh" data-h="8">8:00</div>
-          <div class="wh" data-h="9">9:00</div>
-          <div class="wh" data-h="10">10:00</div>
-          <div class="wh" data-h="11">11:00</div>
-          <div class="wh" data-h="12">12:00</div>
-          <div class="wh" data-h="13">13:00</div>
-          <div class="wh" data-h="14">14:00</div>
-          <div class="wh" data-h="15">15:00</div>
-          <div class="wh" data-h="16">16:00</div>
-          <div class="wh" data-h="17">17:00</div>
-          <div class="wh" data-h="18">18:00</div>
-          <div class="wh" data-h="19">19:00</div>
-          <div class="wh" data-h="20">20:00</div>
-          <div class="wh" data-h="21">21:00</div>
-          <div class="wh" data-h="22">22:00</div>
-          <div class="wh" data-h="23">23:00</div>
+        <div class="wheel" id="remwheel-h">
+          <div class="wh" data-v="0">0:00</div>
+          <div class="wh" data-v="1">1:00</div>
+          <div class="wh" data-v="2">2:00</div>
+          <div class="wh" data-v="3">3:00</div>
+          <div class="wh" data-v="4">4:00</div>
+          <div class="wh" data-v="5">5:00</div>
+          <div class="wh" data-v="6">6:00</div>
+          <div class="wh" data-v="7">7:00</div>
+          <div class="wh" data-v="8">8:00</div>
+          <div class="wh" data-v="9">9:00</div>
+          <div class="wh" data-v="10">10:00</div>
+          <div class="wh" data-v="11">11:00</div>
+          <div class="wh" data-v="12">12:00</div>
+          <div class="wh" data-v="13">13:00</div>
+          <div class="wh" data-v="14">14:00</div>
+          <div class="wh" data-v="15">15:00</div>
+          <div class="wh" data-v="16">16:00</div>
+          <div class="wh" data-v="17">17:00</div>
+          <div class="wh" data-v="18">18:00</div>
+          <div class="wh" data-v="19">19:00</div>
+          <div class="wh" data-v="20">20:00</div>
+          <div class="wh" data-v="21">21:00</div>
+          <div class="wh" data-v="22">22:00</div>
+          <div class="wh" data-v="23">23:00</div>
         </div>
       </div>
-      <p class="note remnote" id="remnote" style="text-align:center; margin-top:8px">Прокрутите колесо и выберите время</p>
+      <div class="wheelwrap">
+        <div class="wheel" id="remwheel-m">
+          <div class="wh" data-v="0">00</div>
+          <div class="wh" data-v="5">05</div>
+          <div class="wh" data-v="10">10</div>
+          <div class="wh" data-v="15">15</div>
+          <div class="wh" data-v="20">20</div>
+          <div class="wh" data-v="25">25</div>
+          <div class="wh" data-v="30">30</div>
+          <div class="wh" data-v="35">35</div>
+          <div class="wh" data-v="40">40</div>
+          <div class="wh" data-v="45">45</div>
+          <div class="wh" data-v="50">50</div>
+          <div class="wh" data-v="55">55</div>
+        </div>
+      </div>
+      <p class="note remnote" id="remnote" style="text-align:center; margin-top:8px">Прокрутите колёса и выберите время</p>
       <button class="btn small" id="btn-start">Старт у бота</button>
-      <button class="btn small gold" id="btn-check">Проверить сообщение</button>
-      <p class="note" style="margin-top:10px">Сначала один раз нажмите «Старт у бота» — так Telegram разрешит боту писать вам. Затем «Проверить сообщение» — и вы сразу увидите, как выглядит напоминание.</p>
+      <p class="note" style="margin-top:10px">Нажмите «Старт у бота» один раз — так Telegram разрешит боту писать вам. Напоминание придёт в выбранное время каждый день.</p>
     </div>
   </section>
 
@@ -546,7 +585,6 @@ nav{
       var key = el.getAttribute('data-f');
       el.value = (days[dateStr] && key.indexOf('t_')===0) ? (days[dateStr][key]||'') : get('dn_'+key,'');
     });
-    // вчерашняя запись Сегодня переносится в архив автоматически (days хранит всё)
     document.getElementById('inp-month').value = get('dn_gm_month', today.toLocaleDateString('ru-RU',{month:'long', year:'numeric'}));
     document.getElementById('inp-km').value = get('dn_bn_km','');
     document.getElementById('inp-sum').value = get('dn_bn_sum','');
@@ -561,14 +599,10 @@ nav{
     toastT2 = setTimeout(function(){ toast('Сохранено ✓'); }, 400);
   }
   fields().forEach(function(el){
-    el.addEventListener('input', function(){ persistField(el); if(el.getAttribute('data-f')==='gy_'+el.getAttribute('data-f')) refreshHints(); });
+    el.addEventListener('input', function(){ persistField(el); });
   });
-  document.getElementById('inp-month').addEventListener('input', function(){ set('dn_gm_month', this.value); });
-  document.getElementById('inp-month').addEventListener('input', function(){});
-  document.getElementById('inp-month').addEventListener('input', function(){ set('dn_gm_month', this.value); });
-
-  // месяц — автозаполнение
   var mInp = document.getElementById('inp-month');
+  mInp.addEventListener('input', function(){ set('dn_gm_month', mInp.value); });
   mInp.addEventListener('change', function(){ set('dn_gm_month', mInp.value); });
 
   // годовые подсказки в месяце
@@ -614,50 +648,55 @@ nav{
     });
   });
 
-  // напоминания — колесо времени (любой час 0–23)
-  var wheel = document.getElementById('remwheel');
+  // напоминания — колёса времени: часы (0–23) и минуты (0–55, шаг 5)
   var remHour = get('dn_rem_hour','');
+  var remMin = get('dn_rem_min','0');
   var remNote = document.getElementById('remnote');
-  function wheelItems(){ return wheel.querySelectorAll('.wh'); }
-  function labelHour(h){ return 'Напоминание будет приходить каждый день в '+h+':00'; }
-  function paintWh(h){
-    wheelItems().forEach(function(it){ it.classList.toggle('on', it.getAttribute('data-h')===String(h)); });
+  function labelTime(){
+    if(remHour==='') return 'Прокрутите колёса и выберите время';
+    var mm = String(remMin).length<2 ? '0'+remMin : String(remMin);
+    return 'Напоминание будет приходить каждый день в '+remHour+':'+mm;
   }
-  function centerOffset(it){ return it.offsetTop - (wheel.clientHeight - it.offsetHeight)/2; }
-  function setFromCenter(){
-    var cr = wheel.getBoundingClientRect();
-    var cy = cr.top + cr.height/2;
-    var best=null, bd=1e9;
-    wheelItems().forEach(function(it){
-      var r = it.getBoundingClientRect();
-      var d = Math.abs((r.top + r.height/2) - cy);
-      if(d<bd){ bd=d; best=it; }
-    });
-    if(best){
-      var h = best.getAttribute('data-h');
-      paintWh(h);
-      if(String(h)!==String(remHour)){ remHour = h; set('dn_rem_hour', remHour); }
-      remNote.textContent = labelHour(h);
+  function setupWheel(wheelEl, getV, setV){
+    var items = wheelEl.querySelectorAll('.wh');
+    function centerOffset(it){ return it.offsetTop - (wheelEl.clientHeight - it.offsetHeight)/2; }
+    function paint(v){
+      items.forEach(function(it){ it.classList.toggle('on', it.getAttribute('data-v')===String(v)); });
     }
-  }
-  var whTimer;
-  wheel.addEventListener('scroll', function(){
-    clearTimeout(whTimer);
-    whTimer = setTimeout(setFromCenter, 90);
-  });
-  wheelItems().forEach(function(it){
-    it.addEventListener('click', function(){
-      remHour = it.getAttribute('data-h'); set('dn_rem_hour', remHour);
-      remNote.textContent = labelHour(remHour);
-      paintWh(remHour);
-      try{ wheel.scrollTo({ top: centerOffset(it), behavior:'smooth' }); }
-      catch(e){ wheel.scrollTop = centerOffset(it); }
+    function fromCenter(){
+      var cr = wheelEl.getBoundingClientRect();
+      var cy = cr.top + cr.height/2, best=null, bd=1e9;
+      items.forEach(function(it){
+        var r = it.getBoundingClientRect();
+        var d = Math.abs((r.top + r.height/2) - cy);
+        if(d<bd){ bd=d; best=it; }
+      });
+      if(best){
+        var v = best.getAttribute('data-v');
+        setV(v); paint(v);
+        remNote.textContent = labelTime();
+      }
+    }
+    var tm;
+    wheelEl.addEventListener('scroll', function(){ clearTimeout(tm); tm=setTimeout(fromCenter,90); });
+    items.forEach(function(it){
+      it.addEventListener('click', function(){
+        var v = it.getAttribute('data-v');
+        setV(v); paint(v); remNote.textContent = labelTime();
+        try{ wheelEl.scrollTo({ top: centerOffset(it), behavior:'smooth' }); }
+        catch(e){ wheelEl.scrollTop = centerOffset(it); }
+      });
     });
-  });
-  if(remHour!==''){
-    var sel = wheel.querySelector('.wh[data-h="'+remHour+'"]');
-    if(sel){ wheel.scrollTop = centerOffset(sel); remNote.textContent = labelHour(remHour); }
+    var sel = wheelEl.querySelector('.wh[data-v="'+getV()+'"]');
+    if(sel){ wheelEl.scrollTop = centerOffset(sel); paint(getV()); }
   }
+  setupWheel(document.getElementById('remwheel-h'),
+    function(){ return remHour; },
+    function(v){ remHour = v; set('dn_rem_hour', v); });
+  setupWheel(document.getElementById('remwheel-m'),
+    function(){ return remMin; },
+    function(v){ remMin = v; set('dn_rem_min', v); });
+  remNote.textContent = labelTime();
 
   async function api(action, extra){
     var body = { initData: (tg&&tg.initData)||'', action: action };
@@ -668,18 +707,11 @@ nav{
   document.getElementById('btn-start').addEventListener('click', async function(){
     if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так бот узнает, кому писать'); return; }
     try{
-      var res = await api('start');
+      var extra = {};
+      if(remHour!==''){ extra.hour = remHour; extra.minute = remMin; }
+      var res = await api('start', extra);
       if(res.ok) toast('Приветствие от бота уже в чате ✨ (start у @'+(res.bot||'бота')+')');
       else toast(res.error || 'Не получилось — проверьте токен бота');
-    }catch(e){ toast('Сеть недоступна — попробуйте ещё раз'); }
-  });
-  document.getElementById('btn-check').addEventListener('click', async function(){
-    if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram'); return; }
-    if(!remHour){ toast('Сначала выберите время'); return; }
-    try{
-      var res = await api('check', {hour: remHour});
-      if(res.ok) toast('Проверьте чат с ботом — тестовое напоминание уже там ✨');
-      else toast(res.error || 'Не получилось');
     }catch(e){ toast('Сеть недоступна — попробуйте ещё раз'); }
   });
 
