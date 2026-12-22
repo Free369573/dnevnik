@@ -1,4 +1,4 @@
-import { list, download } from "@vercel/blob";
+import { list, get } from "@vercel/blob";
 
 // Рассылает напоминания тем, чей час и минута совпали с текущим временем по Москве.
 export default async function handler(req, res) {
@@ -21,13 +21,24 @@ export default async function handler(req, res) {
 
   for (const b of blobs) {
     try {
-      const r2 = await download(b.pathname);
-      const s = JSON.parse(await r2.text());
+      // Читаем запись: пробуем все возможные форматы ответа библиотеки
+      const result = await get(b.pathname, { access: "private" });
+      let text;
+      const cands = [result && result.response, result && result.blob, result];
+      for (const c of cands) {
+        if (c && typeof c.text === "function") { text = await c.text(); break; }
+      }
+      if (text === undefined) {
+        // Последний вариант: прямая загрузка по ссылке с токеном хранилища
+        const u = (result && (result.downloadUrl || result.url)) || b.url;
+        const r3 = await fetch(u, { headers: { Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}` } });
+        text = await r3.text();
+      }
+      const s = JSON.parse(text);
+      console.log(`REMINDER запись: ${b.pathname} -> время ${s.hour}:${s.minute}, id=${s.id}, name=${s.name}`);
 
-      console.log(`REMINDER запись: ${b.pathname} -> время ${s.hour ?? s.time}:${s.minute ?? ""}, id=${s.id}, name=${s.name}`);
-
-      const h = Number(s.hour ?? (s.time ? String(s.time).split(":")[0] : NaN));
-      const m = Number(s.minute ?? (s.time ? String(s.time).split(":")[1] : 0));
+      const h = Number(s.hour);
+      const m = Number(s.minute);
 
       if (h === hour && m === minute) {
         const part = hour < 11 ? "Доброе утро" : hour < 17 ? "Добрый день" : "Добрый вечер";
