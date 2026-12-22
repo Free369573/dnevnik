@@ -1,4 +1,4 @@
-import { list } from "@vercel/blob";
+import { list, get } from "@vercel/blob";
 
 // Вызывается внешним планировщиком (cron-job.org) каждую минуту.
 // Рассылает напоминания тем, чей выбранный час и минута совпали с текущим временем по Москве.
@@ -15,7 +15,11 @@ export default async function handler(req, res) {
 
   for (const b of blobs) {
     let s = null;
-    try { s = JSON.parse(await (await fetch(b.url)).text()); } catch { continue; }
+    try {
+      const result = await get(b.pathname, { access: "private", useCache: false });
+      const file = result.blob || result;
+      s = JSON.parse(await file.text());
+    } catch { continue; }
     if (!s || s.hour !== hour || (s.minute ?? 0) !== minute) continue;
     const part = hour < 11 ? "Доброе утро" : hour < 17 ? "Добрый день" : "Добрый вечер";
     const url = process.env.URL || "";
@@ -29,11 +33,6 @@ export default async function handler(req, res) {
           reply_markup: url ? { inline_keyboard: [[{ text: "📖 Открыть дневник", web_app: { url } }]] } : undefined
         })
       });
-    } catch {}
-  }
-  return res.status(200).end();
-}
-
     } catch {}
   }
   return res.status(200).end();
