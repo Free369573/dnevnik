@@ -63,7 +63,7 @@ export default async function handler(req, res) {
 
   if (body.action === "start") {
     if (timeOk) {
-      await put(`sub/${user.id}`, JSON.stringify({ id: user.id, name, hour, minute, ts: Date.now() }), { access: "public" });
+      await put(`sub/${user.id}`, JSON.stringify({ id: user.id, name, hour, minute, ts: Date.now() }), { access: "private" });
     }
     await sendMsg(token, user.id,
       `Привет, ${name}! 💛 Напоминания о дневнике настраиваются в самом дневнике — выбери время, и я буду приходить.`);
@@ -72,7 +72,7 @@ export default async function handler(req, res) {
 
   if (body.action === "check") {
     if (!timeOk) return json(res, 400, { ok: false, error: "Сначала выберите время напоминания" });
-    await put(`sub/${user.id}`, JSON.stringify({ id: user.id, name, hour, minute, ts: Date.now() }), { access: "public" });
+    await put(`sub/${user.id}`, JSON.stringify({ id: user.id, name, hour, minute, ts: Date.now() }), { access: "private" });
     const part = hour < 11 ? "Доброе утро" : hour < 17 ? "Добрый день" : "Добрый вечер";
     await sendMsg(token, user.id,
       `${part}, ${name}! ✨ Пора за дневник самопрограммирования — там, где фокус, там и результат.`,
