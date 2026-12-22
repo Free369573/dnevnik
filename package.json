@@ -2,7 +2,7 @@
   "name": "dnevnik-samoprogrammirovaniya",
   "private": true,
   "dependencies": {
-    "@vercel/blob": "^2.4.0"
+    "@vercel/blob": "^2.4.2"
 
   }
 }
