@@ -43,22 +43,32 @@ export default async function handler(req, res) {
   try { me = (await (await fetch(`https://api.telegram.org/bot${token}/getMe`)).json()).result; } catch {}
 
   const name = user.first_name || "дорогая";
+  const hour = Number(body.hour);
+  const minute = body.minute === undefined || body.minute === "" ? 0 : Number(body.minute);
+  const timeOk = hour >= 0 && hour < 24 && minute >= 0 && minute < 60 && Number.isInteger(minute);
 
   if (body.action === "start") {
+    if (timeOk) {
+      await put(`sub/${user.id}`, JSON.stringify({ id: user.id, name, hour, minute, ts: Date.now() }), { access: "public" });
+    }
     await sendMsg(token, user.id,
       `Привет, ${name}! 💛 Напоминания о дневнике настраиваются в самом дневнике — выбери время, и я буду приходить.`);
     return json(res, 200, { ok: true, bot: me && me.username });
   }
 
   if (body.action === "check") {
-    const hour = Number(body.hour);
-    if (!(hour >= 0 && hour < 24)) return json(res, 400, { ok: false, error: "Сначала выберите время напоминания" });
-    await put(`sub/${user.id}`, JSON.stringify({ id: user.id, name, hour, ts: Date.now() }), { access: "public" });
+    if (!timeOk) return json(res, 400, { ok: false, error: "Сначала выберите время напоминания" });
+    await put(`sub/${user.id}`, JSON.stringify({ id: user.id, name, hour, minute, ts: Date.now() }), { access: "public" });
     const part = hour < 11 ? "Доброе утро" : hour < 17 ? "Добрый день" : "Добрый вечер";
     await sendMsg(token, user.id,
       `${part}, ${name}! ✨ Пора за дневник самопрограммирования — там, где фокус, там и результат.`,
       process.env.URL || "");
     return json(res, 200, { ok: true, bot: me && me.username });
+  }
+
+  return json(res, 400, { ok: false, error: "Неизвестное действие" });
+}
+
   }
 
   return json(res, 400, { ok: false, error: "Неизвестное действие" });
