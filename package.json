@@ -1,0 +1,7 @@
+{
+  "name": "dnevnik-samoprogrammirovaniya",
+  "private": true,
+  "dependencies": {
+    "@vercel/blob": "^1.0.1"
+  }
+}

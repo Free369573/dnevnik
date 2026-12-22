@@ -1,0 +1,65 @@
+import crypto from "node:crypto";
+import { put } from "@vercel/blob";
+
+const json = (res, code, obj) => res.status(code).json(obj);
+
+function parseUser(initData, token) {
+  if (!initData) return null;
+  const params = new URLSearchParams(initData);
+  const hash = params.get("hash");
+  params.delete("hash");
+  const pairs = [...params.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => `${k}=${v}`)
+    .join("\n");
+  const secret = crypto.createHmac("sha256", "WebAppData").update(token).digest();
+  const calc = crypto.createHmac("sha256", secret).update(pairs).digest("hex");
+  if (calc !== hash) return null;
+  try { return JSON.parse(params.get("user") || "null"); } catch { return null; }
+}
+
+async function sendMsg(token, chatId, text, botUrl) {
+  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text,
+      reply_markup: botUrl ? { inline_keyboard: [[{ text: "📖 Открыть дневник", web_app: { url: botUrl } }]] } : undefined
+    })
+  });
+}
+
+export default async function handler(req, res) {
+  const token = process.env.BOT_TOKEN;
+  if (!token) return json(res, 500, { ok: false, error: "BOT_TOKEN не задан в переменных окружения" });
+
+  let body = {};
+  try { body = typeof req.body === "object" && req.body !== null ? req.body : JSON.parse(req.body || "{}"); } catch {}
+  const user = parseUser(body.initData || "", token);
+  if (!user) return json(res, 401, { ok: false, error: "Открой дневник внутри Telegram — так бот узнает, кому писать" });
+
+  let me = null;
+  try { me = (await (await fetch(`https://api.telegram.org/bot${token}/getMe`)).json()).result; } catch {}
+
+  const name = user.first_name || "дорогая";
+
+  if (body.action === "start") {
+    await sendMsg(token, user.id,
+      `Привет, ${name}! 💛 Напоминания о дневнике настраиваются в самом дневнике — выбери время, и я буду приходить.`);
+    return json(res, 200, { ok: true, bot: me && me.username });
+  }
+
+  if (body.action === "check") {
+    const hour = Number(body.hour);
+    if (!(hour >= 0 && hour < 24)) return json(res, 400, { ok: false, error: "Сначала выберите время напоминания" });
+    await put(`sub/${user.id}`, JSON.stringify({ id: user.id, name, hour, ts: Date.now() }), { access: "public" });
+    const part = hour < 11 ? "Доброе утро" : hour < 17 ? "Добрый день" : "Добрый вечер";
+    await sendMsg(token, user.id,
+      `${part}, ${name}! ✨ Пора за дневник самопрограммирования — там, где фокус, там и результат.`,
+      process.env.URL || "");
+    return json(res, 200, { ok: true, bot: me && me.username });
+  }
+
+  return json(res, 400, { ok: false, error: "Неизвестное действие" });
+}
