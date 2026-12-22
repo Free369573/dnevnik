@@ -21,7 +21,7 @@ export default async function handler(req, res) {
 
   for (const b of blobs) {
     try {
-      const result = await get(b.pathname);
+      const result = await get(b.pathname, { access: "private" });
       const file = result.blob || result;
       const s = JSON.parse(await file.text());
       console.log(`REMINDER запись: ${b.pathname} -> время ${s.hour ?? s.time}:${s.minute ?? ""}, id=${s.id}, name=${s.name}`);
