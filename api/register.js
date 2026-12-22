@@ -1,7 +1,16 @@
 import crypto from "node:crypto";
 import { put } from "@vercel/blob";
 
-const json = (res, code, obj) => res.status(code).json(obj);
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type"
+};
+
+const json = (res, code, obj) => {
+  for (const k in CORS) res.setHeader(k, CORS[k]);
+  return res.status(code).json(obj);
+};
 
 function parseUser(initData, token) {
   if (!initData) return null;
@@ -31,8 +40,13 @@ async function sendMsg(token, chatId, text, botUrl) {
 }
 
 export default async function handler(req, res) {
+  if (req.method === "OPTIONS") {
+    for (const k in CORS) res.setHeader(k, CORS[k]);
+    return res.status(204).end();
+  }
+
   const token = process.env.BOT_TOKEN;
-  if (!token) return json(res, 500, { ok: false, error: "BOT_TOKEN не задан в переменных окружения" });
+  if (!token) return json(res, 500, { ok: false, error: "BOT_TOKEN не задан" });
 
   let body = {};
   try { body = typeof req.body === "object" && req.body !== null ? req.body : JSON.parse(req.body || "{}"); } catch {}
