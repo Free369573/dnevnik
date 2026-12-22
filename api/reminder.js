@@ -1,11 +1,14 @@
 import { list } from "@vercel/blob";
 
-// Вызывается внешним планировщиком (cron-job.org) каждый час.
+// Вызывается внешним планировщиком (cron-job.org) каждую минуту.
+// Рассылает напоминания тем, чей выбранный час и минута совпали с текущим временем по Москве.
 export default async function handler(req, res) {
   const token = process.env.BOT_TOKEN;
   if (!token) return res.status(200).end();
 
-  const hour = new Date(Date.now() + 3 * 60 * 60 * 1000).getUTCHours(); // время по Москве
+  const now = new Date(Date.now() + 3 * 60 * 60 * 1000); // время по Москве
+  const hour = now.getUTCHours();
+  const minute = now.getUTCMinutes();
 
   let blobs = [];
   try { ({ blobs } = await list({ prefix: "sub/" })); } catch { return res.status(200).end(); }
@@ -13,7 +16,7 @@ export default async function handler(req, res) {
   for (const b of blobs) {
     let s = null;
     try { s = JSON.parse(await (await fetch(b.url)).text()); } catch { continue; }
-    if (!s || s.hour !== hour) continue;
+    if (!s || s.hour !== hour || (s.minute ?? 0) !== minute) continue;
     const part = hour < 11 ? "Доброе утро" : hour < 17 ? "Добрый день" : "Добрый вечер";
     const url = process.env.URL || "";
     try {
@@ -26,6 +29,11 @@ export default async function handler(req, res) {
           reply_markup: url ? { inline_keyboard: [[{ text: "📖 Открыть дневник", web_app: { url } }]] } : undefined
         })
       });
+    } catch {}
+  }
+  return res.status(200).end();
+}
+
     } catch {}
   }
   return res.status(200).end();
