@@ -68,8 +68,3 @@ export default async function handler(req, res) {
 
   return json(res, 400, { ok: false, error: "Неизвестное действие" });
 }
-
-  }
-
-  return json(res, 400, { ok: false, error: "Неизвестное действие" });
-}
