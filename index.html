@@ -670,6 +670,14 @@ body::before{
   var nameInp = document.getElementById('inp-name');
   nameInp.value = get('dn_name','');
   var tg = window.Telegram && window.Telegram.WebApp;
+    // ---- доступ и витрина ----
+  var PAY_URL = 'https://app.lava.top/products/0db3efbc-1d8d-43b6-b27b-0ff661a5db4b';
+  var DONATE_URL = 'https://lava.top/ССЫЛКА-ДОНАТА'; // ← донат-ссылка из Лаватоп (где 460 ₽)
+  var CHANNEL_URL = 'https://t.me/ник_твоего_канала'; // ← ник канала без собаки
+  var PAID = []; // ID оплативших: PAID = [123456789]
+  var myId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : 0;
+  var hasAccess = PAID.indexOf(myId) !== -1;
+  if(!tg || !tg.initData) hasAccess = true;
   if(tg){ try{ tg.expand(); }catch(e){} if(tg.initDataUnsafe && tg.initDataUnsafe.user && !nameInp.value){ nameInp.value = tg.initDataUnsafe.user.first_name || ''; } }
   nameInp.addEventListener('input', function(){ set('dn_name', nameInp.value); });
   function greeting(){
@@ -727,10 +735,11 @@ body::before{
 
   // ---- вкладки ----
   var navs = document.querySelectorAll('.navitem');
-  var tabs = {about:'tab-about', today:'tab-today', pb:'tab-pb', goals:'tab-goals', archive:'tab-archive'};
+  var tabs = {about:'tab-about', today:'tab-today', pb:'tab-pb', goals:'tab-goals', archive:'tab-archive', shop:'tab-shop'};
   var pageTitles = {about:'О Дневнике', today:'Ежедневная практика', pb:'Точка Б', goals:'Цели', archive:'Архив'};
   function switchTab(name){
   flushPending(false);
+        if(!hasAccess && name!=='about' && name!=='shop') name = 'shop';
     Object.keys(tabs).forEach(function(k){
       document.getElementById(tabs[k]).style.display = (k===name?'':'none');
     });
@@ -1001,7 +1010,17 @@ body::before{
       else toast(res.error || 'Не получилось — проверьте токен бота');
     }catch(e){ toast('Сеть недоступна — попробуйте ещё раз'); }
   });
-
+  // ---- кнопки витрины ----
+  function openExternal(u){
+    if(tg && tg.openLink) tg.openLink(u); else window.open(u,'_blank');
+  }
+  document.getElementById('btn-pay').addEventListener('click', function(){ openExternal(PAY_URL); });
+  document.getElementById('btn-gift').addEventListener('click', function(){ openExternal(PAY_URL); });
+  document.getElementById('btn-donate').addEventListener('click', function(){ openExternal(DONATE_URL); });
+  document.getElementById('btn-channel').addEventListener('click', function(){ openExternal(CHANNEL_URL); });
+  document.getElementById('btn-ipaid').addEventListener('click', function(){
+    toast('Спасибо! Напиши Анне в личку — активирую доступ в течение пары минут 💛');
+  });
   // ---- архив ----
   function renderArchive(){
     var list = document.getElementById('archlist');
