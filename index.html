@@ -1058,7 +1058,7 @@ return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString('ru-RU',{day:'numeric'
 }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
-loadAll(); updCalc(); refreshHints(); updatePbCounts(); switchTab(hasAccess ? 'about' : 'today');
+loadAll(); updCalc(); refreshHints(); updatePbCounts(); if(!hasAccess) document.body.classList.add('trial'); switchTab('about');
 })();
 </script>
 </body>
