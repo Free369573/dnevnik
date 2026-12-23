@@ -209,7 +209,19 @@ nav{
   .fold.open .foldhead .arr{ transform:rotate(180deg); }
   .card{ box-shadow:0 6px 16px rgba(160,120,130,.10); }
   textarea:focus, input:focus{ border-color:var(--gold); }
-</style>
+/* --- цветок жизни на подложке --- */
+body::before{
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  opacity:.30;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='69.3'%3E%3Cg fill='none' stroke='%23B08A47' stroke-width='0.8'%3E%3Ccircle cx='0' cy='0' r='40'/%3E%3Ccircle cx='40' cy='0' r='40'/%3E%3Ccircle cx='20' cy='34.6' r='40'/%3E%3Ccircle cx='20' cy='-34.6' r='40'/%3E%3Ccircle cx='20' cy='69.3' r='40'/%3E%3Ccircle cx='0' cy='69.3' r='40'/%3E%3Ccircle cx='40' cy='69.3' r='40'/%3E%3C/g%3E%3C/svg%3E");
+}
+.wrap{position:relative; z-index:1}
+/* --- витрина --- */
+.shopcard{background:var(--card); border:1px solid var(--gold); border-radius:18px; padding:22px 18px; margin:14px 0; text-align:center; box-shadow:0 6px 16px rgba(160,120,130,.10)}
+.shop-title{font-family:'Playfair Display', Georgia, serif; font-size:24px; letter-spacing:3px; text-transform:uppercase; color:var(--accent)}
+.shop-dia{color:var(--gold); margin:4px 0 8px}
+#tab-shop .btn{width:100%; margin-top:10px}
+ </style>
 </head>
 <body>
 <div class="wrap" id="app">
@@ -587,6 +599,30 @@ nav{
       <p class="note" id="archempty">Здесь соберётся история ваших дней — каждая запись сохраняется на вашем устройстве.</p>
     </div>
     <div id="archlist"></div>
+  </section>
+    <!-- ============ ВИТРИНА ============ -->
+  <section id="tab-shop" style="display:none">
+    <div class="shopcard">
+      <div class="shop-title">Мой дневник</div>
+      <div class="shop-dia">✦ ✦ ✦</div>
+      <p class="lead">Ежедневная практика самопрограммирования</p>
+      <p style="text-align:left">Дневник, который работает и с состоянием, и с действиями: точка Б, годовые и месячные цели, денежная ходьба — всё в одном месте.</p>
+      <ul class="clean" style="text-align:left">
+        <li>✦ «Сегодня» — 8 блоков ежедневной практики</li>
+        <li>✦ «Точка Б» — идеальный день и баланс шести сфер</li>
+        <li>✦ «Цели» — год по всем сферам с примерами и подсказками</li>
+        <li>✦ «Месяц» — финансы, шаги, главный фокус</li>
+        <li>✦ «Бонус ✦» — денежная ходьба с калькулятором</li>
+        <li>✦ «Архив» — весь твой путь по датам</li>
+      </ul>
+      <p class="note">Подписка на 12 месяцев. Оплата — на защищённой странице Lava.top, доступ открывается после подтверждения.</p>
+    </div>
+    <button class="btn" id="btn-pay">Оплатить доступ ✦</button>
+    <button class="btn gold" id="btn-gift">Купить в подарок ✦</button>
+    <button class="btn gold" id="btn-donate">Благодарность Анне ♥</button>
+    <button class="btn gold" id="btn-channel">Наш канал ✦</button>
+    <p class="note" style="text-align:center; margin-top:12px">Оферта и политика конфиденциальности — по ссылкам в описании канала.</p>
+    <button class="btn small gold" id="btn-ipaid" style="width:100%">Я оплатил(а) ✦</button>
   </section>
 </div>
 
