@@ -34,7 +34,7 @@ async function sendMsg(token, chatId, text, botUrl) {
     body: JSON.stringify({
       chat_id: chatId,
       text,
-      reply_markup: botUrl ? { inline_keyboard: [[{ text: "📖 Открыть дневник", web_app: { url: botUrl } }]] } : undefined
+      reply_markup: botUrl ? { inline_keyboard: [[{ text: "📖 Мой дневник", web_app: { url: botUrl } }]] } : undefined
     })
   });
 }
