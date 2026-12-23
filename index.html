@@ -664,7 +664,7 @@ body.trial .trialbanner{display:block}
 </div>
 
 <script>
-(function(){
+(async function(){
 var S = window.localStorage;
 function get(k,d){ var v=S.getItem(k); return v===null?(d||''):v; }
 function set(k,v){ S.setItem(k,v); }
@@ -693,9 +693,13 @@ var tg = window.Telegram && window.Telegram.WebApp;
 var PAY_URL = 'https://app.lava.top/products/0db3efbc-1d8d-43b6-b27b-0ff661a5db4b';
 var DONATE_URL = 'https://app.lava.top/your_free_future?tabId=donate';
 var CHANNEL_URL = 'https://t.me/Got_etalon'; // ← ник канала без собаки
-var PAID = [8944883118];
 var myId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : 0;
-var hasAccess = PAID.indexOf(myId) !== -1;
+var hasAccess = false;
+try{
+  var paidResp = await fetch('https://dnevnik-swart.vercel.app/api/paid');
+  var paidIds = await paidResp.json();
+  hasAccess = paidIds.indexOf(myId) !== -1;
+}catch(e){ hasAccess = false; }
 if(!tg || !tg.initData) hasAccess = true;
 if(tg){ try{ tg.expand(); }catch(e){} if(tg.initDataUnsafe && tg.initDataUnsafe.user && !nameInp.value){ nameInp.value = tg.initDataUnsafe.user.first_name || ''; } }
 nameInp.addEventListener('input', function(){ set('dn_name', nameInp.value); });
