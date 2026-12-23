@@ -96,14 +96,12 @@ ul.clean li{margin:4px 0}
   text-align:center;
 }
 .toast.show{opacity:1}
-  .savebar{
-  position:fixed; left:50%; bottom:calc(78px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(16px);
-  background:var(--accent); color:#F6EFE4; border:none; border-radius:24px;
-  font-family:'PT Serif', Georgia, serif; font-size:15px; padding:11px 28px;
-  box-shadow:0 6px 16px rgba(123,45,59,.28); z-index:50;
-  opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
+ .savebar{
+  display:block; width:100%; background:var(--accent); color:#F6EFE4; border:none; border-radius:24px;
+  font-family:'PT Serif', Georgia, serif; font-size:16px; padding:12px 26px; margin:16px 0 6px;
+  opacity:0; pointer-events:none; transition:opacity .25s;
 }
-.savebar.show{opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0)}
+.savebar.show{opacity:1; pointer-events:auto}
 nav{
   position:fixed; left:0; right:0; bottom:0; background:#F7F0E2; border-top:1px solid var(--line);
   padding:10px 4px calc(10px + env(safe-area-inset-bottom)); z-index:40;
@@ -531,8 +529,7 @@ nav{
 </div>
 
 <div class="toast" id="toast"></div>
-  <button class="savebar" id="savebar">Сохранить ✦</button>
-<nav>
+  <nav>
   <div class="navrow">
     <button class="navitem" data-tab="about"><span class="dia">✦</span>О дневнике</button>
     <button class="navitem" data-tab="today"><span class="dia">✦</span>Сегодня</button>
