@@ -181,6 +181,12 @@ nav{
 .bnrow .bnr-name{flex:1.6; min-width:0}
 .bnrow .bnr-sum{flex:1; min-width:0}
 .bnr-del{background:none; border:1px solid var(--line); color:var(--muted); border-radius:10px; font-size:14px; padding:6px 9px; line-height:1; cursor:pointer}
+/* --- построчные блоки «Сегодня» --- */
+.lines{margin-top:8px}
+.linerow{display:flex; gap:8px; margin:6px 0; align-items:center}
+.linerow input{flex:1; min-width:0; padding:10px 13px; font-size:16px}
+.linedel{background:none; border:1px solid var(--line); color:var(--muted); border-radius:10px; font-size:14px; padding:6px 9px; line-height:1; cursor:pointer}
+.lineadd{margin-top:6px}
 /* --- вкладка Точка Б --- */
 .btrow{display:flex; gap:8px; flex-wrap:wrap; margin:2px 0 4px}
 .pbcount{float:right; font-size:11px; letter-spacing:1px; color:var(--gold); border:1px solid var(--gold); border-radius:12px; padding:2px 9px; font-weight:400; font-family:'PT Serif', Georgia, serif; text-transform:none}
@@ -318,7 +324,7 @@ nav{
   </section>
 
   <!-- ============ СЕГОДНЯ ============ -->
-  <section id="tab-today" style="display:none">
+    <section id="tab-today" style="display:none">
     <div class="card">
       <h3>Состояние дня</h3>
       <p class="note">Как вы себя чувствуете сейчас? Одно слово — без оценок.</p>
@@ -332,41 +338,80 @@ nav{
         <button class="pill" data-s="радость">радость</button>
       </div>
     </div>
-    <div class="card">
-      <h3>Благодарности</h3>
-      <p class="note">Минимум пять строк — за людей, моменты, вещи, себя.</p>
-      <textarea data-f="t_gr" placeholder="1.&#10;2.&#10;3.&#10;4.&#10;5."></textarea>
-    </div>
-    <div class="card">
-      <h3>За то, чего ещё нет</h3>
-      <p class="note">Благодарность будущему — как если бы желаемое уже сбылось.</p>
-      <button class="exbtn" data-ex="ex_nonexist">примеры ✦</button>
-      <textarea data-f="t_future" placeholder="Благодарю за..."></textarea>
-    </div>
-    <div class="card">
-      <h3>Что сегодня приблизит меня к точке В</h3>
-      <p class="note">Конкретные действия из состояния — это и есть работа с дневником самопрограммирования.</p>
-      <button class="exbtn" data-ex="ex_state">примеры ✦</button>
-      <textarea data-f="t_state"></textarea>
-    </div>
-    <div class="card">
-      <h3>Мой шаг к целям</h3>
-      <p class="note">Одно маленькое действие в сторону годовой или месячной цели.</p>
-      <textarea data-f="t_step" placeholder="Сегодня я делаю..."></textarea>
-    </div>
-    <div class="card">
-      <h3>Что я делаю иначе</h3>
-      <p class="note">Новое поведение, новый выбор — даже самый маленький.</p>
-      <textarea data-f="t_diff" placeholder="Раньше я бы... а сегодня я..."></textarea>
-    </div>
-    <div class="card">
-      <h3>Победа дня</h3>
-      <p class="note">Что сегодня получилось? Даже если день был трудным — найдите одно.</p>
-      <textarea data-f="t_win"></textarea>
-    </div>
-    <button class="savebar">Сохранить ✦</button>
-  </section>
 
+    <div class="card">
+      <h3>Благодарности за прошедший день</h3>
+      <p class="note">с определённой целью — заметить всё хорошее, что у нас есть. Делаем обзор всего, что произошло за последние 24 часа, и выписываем то, за что мы благодарны. Минимум 5 пунктов. Ограничений нет — чем больше, тем лучше))</p>
+      <button class="exbtn" data-ex="ex_gr_day">примеры ✦</button>
+      <div class="lines" data-list="t_gr"></div>
+      <button type="button" class="exbtn lineadd" data-add="t_gr">+ добавить строку</button>
+    </div>
+
+    <div class="card">
+      <h3>Благодарности за то, чего ещё нет</h3>
+      <p class="note">Здесь мы благодарим за то, чего у нас ещё пока нет!</p>
+      <button class="exbtn" data-ex="ex_gr_future">примеры ✦</button>
+      <div class="lines" data-list="t_future"></div>
+      <button type="button" class="exbtn lineadd" data-add="t_future">+ добавить строку</button>
+    </div>
+
+    <div class="card">
+      <h3>Привет себе из будущего</h3>
+      <p class="note">Пишем благодарность себе из точки Б за то, что какое-то желание исполнилось. Представь, будто сегодняшний ты благодаришь прошлогоднего себя за ту жизнь, которую сейчас имеешь. Каждый день можешь брать одно желание, рассказывать о нём и благодарить.</p>
+      <button class="exbtn" data-ex="ex_hello">примеры ✦</button>
+      <div class="lines" data-list="t_hello"></div>
+      <button type="button" class="exbtn lineadd" data-add="t_hello">+ добавить строку</button>
+    </div>
+
+    <div class="card">
+      <h3>Какое состояние сегодня приближает меня к точке Б</h3>
+      <button class="exbtn" data-ex="ex_state">примеры ✦</button>
+      <div class="lines" data-list="t_state"></div>
+      <button type="button" class="exbtn lineadd" data-add="t_state">+ добавить строку</button>
+    </div>
+
+    <div class="card">
+      <h3>Что поможет сегодня быть в этом состоянии?</h3>
+      <p class="note">Маленькие действия и ритуалы, которые помогут приблизиться к состоянию точки Б. А также: где я могу получить такие же эмоции, как в моей точке Б?</p>
+      <button class="exbtn" data-ex="ex_help">примеры ✦</button>
+      <div class="lines" data-list="t_help"></div>
+      <button type="button" class="exbtn lineadd" data-add="t_help">+ добавить строку</button>
+    </div>
+
+    <div class="card">
+      <h3>Почему мне нельзя это иметь?</h3>
+      <p class="note">Ограничивающие установки и программы, которые не позволяют приблизиться к состоянию моей точки Б. Самая мощная часть дневника — она помогает увидеть наши ограничения и в моменте их поменять.</p>
+      <p class="note">Записываем всё, что будет приходить в голову, например: ✦ Я не верю, что у меня получится ✦ Деньги тяжело зарабатываются ✦ Я не доверяю Богу</p>
+      <div class="lines" data-list="t_limit"></div>
+      <button type="button" class="exbtn lineadd" data-add="t_limit">+ добавить строку</button>
+      <div class="hintbox"><b>И я даю этому место и выбираю по-другому! Сегодня я создаю новый сценарий и выбираю</b> — и пишем то, какими мы создаём себя сегодня, контексты, которыми меняем наши ограничивающие программы.</div>
+      <div class="lines" data-list="t_new"></div>
+      <button type="button" class="exbtn lineadd" data-add="t_new">+ добавить строку</button>
+      <button class="exbtn" data-ex="ex_limit">примеры ✦</button>
+    </div>
+
+    <div class="card">
+      <h3>Какие действия сегодня приблизят меня к моей точке Б?</h3>
+      <p class="note">Прописываем конкретные материальные действия и маленькие шаги. 💡 Тот самый список задач, благодаря которому мы будем подтверждать своё намерение.</p>
+      <button class="exbtn" data-ex="ex_actions">примеры ✦</button>
+      <div class="lines" data-list="t_step"></div>
+      <button type="button" class="exbtn lineadd" data-add="t_step">+ добавить строку</button>
+    </div>
+
+    <div class="card">
+      <h3>Вопрос Вселенной на этот день</h3>
+      <p class="note">Ответ на какой вопрос или запрос приблизит меня к моей точке Б?</p>
+      <button class="exbtn" data-ex="ex_universe">примеры ✦</button>
+      <div class="lines" data-list="t_ask"></div>
+      <button type="button" class="exbtn lineadd" data-add="t_ask">+ добавить строку</button>
+    </div>
+
+    <div class="card">
+      <p><span class="wineheart">♥</span> <b>Помни: не нужно делать всё идеально!</b></p>
+      <p class="note">Важно просто быть в контакте с собой и своим состоянием каждый день, делать записи ежедневно.</p>
+      <p class="note">❗ Если пропускаешь какой-то день — ничего страшного. Главное — напиши, почему это произошло, например: не было энергии что-либо делать.</p>
+    </div>
+  </section>
    <!-- ============ ТОЧКА Б ============ -->
   <section id="tab-pb" style="display:none">
     <div class="card">
