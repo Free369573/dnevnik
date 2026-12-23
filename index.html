@@ -662,14 +662,14 @@ nav{
     document.getElementById('inp-sum').value = get('dn_bn_sum','');
   }
     var pending = {};
-  var savebar = document.getElementById('savebar');
+    var savebars = Array.prototype.slice.call(document.querySelectorAll('.savebar'));
   function persistField(el){
     var key = el.getAttribute('data-f');
     var v = el.value;
     if(key.indexOf('t_')===0){ days[dateStr][key] = v; }
     pending[key] = el;
     if(key.indexOf('pb_s')===0) updatePbCounts();
-    savebar.classList.add('show');
+    savebars.forEach(function(b){ b.classList.add('show'); });
   }
   fields().forEach(function(el){
     el.addEventListener('input', function(){ persistField(el); });
@@ -682,10 +682,10 @@ nav{
     });
     pending = {};
     saveDays();
-    savebar.classList.remove('show');
+    savebars.forEach(function(b){ b.classList.remove('show'); });
     if(showToast) toast('Сохранено ✓');
   }
-  savebar.addEventListener('click', function(){ flushPending(true); });
+    savebars.forEach(function(b){ b.addEventListener('click', function(){ flushPending(true); }); });
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') flushPending(false); });
   window.addEventListener('pagehide', function(){ flushPending(false); });
 
