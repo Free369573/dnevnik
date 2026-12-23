@@ -654,6 +654,7 @@ nav{
     var v = el.value;
     if(key.indexOf('t_')===0){ days[dateStr][key] = v; saveDays(); }
     else set('dn_'+key, v);
+        if(key.indexOf('pb_s')===0) updatePbCounts();
     clearTimeout(toastT2);
     toastT2 = setTimeout(function(){ toast('Сохранено ✓'); }, 400);
   }
@@ -669,6 +670,15 @@ nav{
       var val = get('dn_gy_s'+i,'');
       var first = val.split('\n').map(function(s){return s.trim();}).filter(function(s){return s;})[0] || '';
       h.textContent = first ? 'Годовая цель: '+first : 'Годовая цель в этой сфере ещё не написана — загляните во вкладку «Год».';
+    });
+  }
+  // счётчики желаний (Точка Б)
+  function updatePbCounts(){
+    document.querySelectorAll('.pbcount').forEach(function(c){
+      var el = document.querySelector('[data-f="'+c.getAttribute('data-count')+'"]');
+      if(!el) return;
+      var n = el.value.split('\n').filter(function(s){ return s.trim(); }).length;
+      c.textContent = n + ' / 16';
     });
   }
 
@@ -844,7 +854,7 @@ nav{
   }
   function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
-  loadAll(); updCalc(); refreshHints();
+  loadAll(); updCalc(); refreshHints(); updatePbCounts();
 })();
 </script>
 </body>
