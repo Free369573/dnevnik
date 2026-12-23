@@ -672,9 +672,9 @@ nameInp.value = get('dn_name','');
 var tg = window.Telegram && window.Telegram.WebApp;
 // ---- доступ и витрина ----
 var PAY_URL = 'https://app.lava.top/products/0db3efbc-1d8d-43b6-b27b-0ff661a5db4b';
-var DONATE_URL = 'https://lava.top/ССЫЛКА-ДОНАТА'; // ← донат-ссылка из Лаватоп (где 460 ₽)
-var CHANNEL_URL = 'https://t.me/ник_твоего_канала'; // ← ник канала без собаки
-var PAID = []; // ID оплативших: PAID = [123456789]
+var DONATE_URL = 'https://app.lava.top/your_free_future?tabId=donate';
+var CHANNEL_URL = 'https://t.me/Got_etalon'; // ← ник канала без собаки
+var PAID = [8944883118];
 var myId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : 0;
 var hasAccess = PAID.indexOf(myId) !== -1;
 if(!tg || !tg.initData) hasAccess = true;
