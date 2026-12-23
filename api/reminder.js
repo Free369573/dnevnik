@@ -47,7 +47,7 @@ export default async function handler(req, res) {
           body: JSON.stringify({
             chat_id: s.id,
             text: `${part}, ${s.name}! ✨ Пора за дневник самопрограммирования — там, где фокус, там и результат.`,
-            reply_markup: url ? { inline_keyboard: [[{ text: "📖 Открыть дневник", web_app: { url } }]] } : undefined
+            reply_markup: url ? { inline_keyboard: [[{ text: "📖 Мой дневник", web_app: { url } }]] } : undefined
           })
         });
         console.log(`REMINDER отправка: ${r.status} ${await r.text()}`);
