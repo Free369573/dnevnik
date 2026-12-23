@@ -667,7 +667,7 @@ nav{
     ? '<b>Сегодня 1-е число — официальный старт месяца!</b> Идеальный день, чтобы поставить годовые цели и начать движение.'
     : 'Официальный старт — <b>1-е число месяца</b>: с него начинается год ваших целей в этой методологии, поэтому начинать можно с любого месяца, но именно с 1-го числа. А черновик целей смело заполняйте уже сейчас — всё сохранится.';
 
-  // денежная формула
+   // денежная формула
   function updCalc(){
     var km = parseFloat(String(document.getElementById('inp-km').value).replace(',','.'))||0;
     var sum = document.getElementById('inp-sum').value.trim();
@@ -680,6 +680,51 @@ nav{
   }
   document.getElementById('inp-km').addEventListener('input', updCalc);
   document.getElementById('inp-sum').addEventListener('input', updCalc);
+
+  // калькулятор расходов (Бонус)
+  var bnRows = document.getElementById('bn-rows');
+  var bnSpend = [];
+  try{ bnSpend = JSON.parse(get('dn_bn_spend','[]'))||[]; }catch(e){}
+  if(!bnSpend.length) bnSpend = [['','']];
+  function fmtMoney(n){
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₽';
+  }
+  function bnSave(){ set('dn_bn_spend', JSON.stringify(bnSpend)); }
+  function bnTotal(){
+    var t = 0;
+    bnSpend.forEach(function(r){
+      t += parseFloat(String(r[1]).replace(/\s/g,'').replace(/₽/g,'').replace(/%/g,'').replace(',','.'))||0;
+    });
+    document.getElementById('bn-total').textContent = 'Итого: '+fmtMoney(t);
+  }
+  function bnRender(){
+    bnRows.innerHTML = bnSpend.map(function(r,i){
+      return '<div class="bnrow">'
+        +'<input type="text" class="bnr-name" placeholder="На что" value="'+String(r[0]).replace(/"/g,'&quot;')+'">'
+        +'<input type="text" class="bnr-sum" inputmode="numeric" placeholder="Сумма" value="'+String(r[1]).replace(/"/g,'&quot;')+'">'
+        +(bnSpend.length>1 ? '<button type="button" class="bnr-del" data-i="'+i+'">✕</button>' : '')
+        +'</div>';
+    }).join('');
+    bnTotal();
+  }
+  bnRows.addEventListener('input', function(ev){
+    var row = ev.target.closest('.bnrow'); if(!row) return;
+    var i = Array.prototype.indexOf.call(bnRows.children, row);
+    bnSpend[i][ ev.target.classList.contains('bnr-sum') ? 1 : 0 ] = ev.target.value;
+    bnSave(); bnTotal();
+  });
+  bnRows.addEventListener('click', function(ev){
+    var d = ev.target.closest('.bnr-del'); if(!d) return;
+    bnSpend.splice(+d.getAttribute('data-i'),1);
+    if(!bnSpend.length) bnSpend = [['','']];
+    bnSave(); bnRender();
+  });
+  document.getElementById('bn-addrow').addEventListener('click', function(){
+    bnSpend.push(['','']); bnSave(); bnRender();
+    var inputs = bnRows.querySelectorAll('.bnr-name');
+    if(inputs.length) inputs[inputs.length-1].focus();
+  });
+  bnRender();
 
   // состояние дня
   document.querySelectorAll('#statepills .pill').forEach(function(p){
