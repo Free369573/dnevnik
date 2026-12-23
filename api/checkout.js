@@ -38,7 +38,7 @@ export default async function handler(req, res) {
         email: tgId + "@dnevnik.bot",
         offerId: process.env.LAVA_OFFER_ID,
         currency: "RUB",
-        amount: Number(process.env.LAVA_AMOUNT || 1490),
+        amount: Number(process.env.LAVA_AMOUNT || 10),
         successful_return_url: (process.env.URL || "https://dnevnik-swart.vercel.app") + "/?paid=1"
       })
     });
