@@ -1038,7 +1038,16 @@ else toast(res.error || 'Не получилось — проверьте ток
 function openExternal(u){
 if(tg && tg.openLink) tg.openLink(u); else window.open(u,'_blank');
 }
-document.getElementById('btn-pay').addEventListener('click', function(){ openExternal(PAY_URL); });
+document.getElementById('btn-pay').addEventListener('click', async function(){
+  if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так мы свяжем оплату с тобой'); return; }
+  toast('Создаём страницу оплаты…');
+  try{
+    var r = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData})});
+    var res = await r.json();
+    if(res.ok && res.url) openExternal(res.url);
+    else toast(res.error || 'Не получилось — попробуйте ещё раз');
+  }catch(e){ toast('Сеть недоступна — попробуйте ещё раз'); }
+});
 document.getElementById('btn-gift').addEventListener('click', function(){ openExternal(PAY_URL); });
 document.getElementById('btn-donate').addEventListener('click', function(){ openExternal(DONATE_URL); });
 document.getElementById('btn-channel').addEventListener('click', function(){ openExternal(CHANNEL_URL); });
