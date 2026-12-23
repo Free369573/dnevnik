@@ -226,6 +226,11 @@ body::before {
 .shop-title{font-family:'Playfair Display', Georgia, serif; font-size:24px; letter-spacing:3px; text-transform:uppercase; color:var(--accent)}
 .shop-dia{color:var(--gold); margin:4px 0 8px}
 #tab-shop .btn{width:100%; margin-top:10px}
+
+/* --- демо-режим: гость видит только первые блоки «Сегодня» --- */
+body.trial .paid-card{display:none}
+.trialbanner{display:none}
+body.trial .trialbanner{display:block}
 </style>
 </head>
 <body>
@@ -360,8 +365,15 @@ body::before {
 <div class="lines" data-list="t_future"></div>
 <button type="button" class="exbtn lineadd" data-add="t_future">+ добавить строку</button>
 </div>
+  
+<div class="card trialbanner">
+<h3>Это только начало ✦</h3>
+<p>Вы только что попробовали дневник в деле — а впереди ещё больше: привет себе из будущего, работа с ограничивающими программами, шаги к точке Б и вопрос Вселенной.</p>
+<p>Полный доступ открывает все 8 блоков ежедневной практики, «Точку Б», годовые и месячные цели, денежную ходьбу и архив.</p>
+<button class="btn" id="btn-trial-buy">Получить полный доступ ✦</button>
+</div>
 
-<div class="card">
+<div class="card paid-card">
 <h3>Привет себе из будущего</h3>
 <p class="note">Пишем благодарность себе из точки Б за то, что какое-то желание исполнилось. Представь, будто сегодняшний ты благодаришь прошлогоднего себя за ту жизнь, которую сейчас имеешь. Каждый день можешь брать одно желание, рассказывать о нём и благодарить.</p>
 <button class="exbtn" data-ex="ex_hello">примеры ✦</button>
@@ -369,14 +381,14 @@ body::before {
 <button type="button" class="exbtn lineadd" data-add="t_hello">+ добавить строку</button>
 </div>
 
-<div class="card">
+<div class="card paid-card">
 <h3>Какое состояние сегодня приближает меня к точке Б</h3>
 <button class="exbtn" data-ex="ex_state">примеры ✦</button>
 <div class="lines" data-list="t_state"></div>
 <button type="button" class="exbtn lineadd" data-add="t_state">+ добавить строку</button>
 </div>
 
-<div class="card">
+<div class="card paid-card">
 <h3>Что поможет сегодня быть в этом состоянии?</h3>
 <p class="note">Маленькие действия и ритуалы, которые помогут приблизиться к состоянию точки Б. А также: где я могу получить такие же эмоции, как в моей точке Б?</p>
 <button class="exbtn" data-ex="ex_help">примеры ✦</button>
@@ -384,7 +396,7 @@ body::before {
 <button type="button" class="exbtn lineadd" data-add="t_help">+ добавить строку</button>
 </div>
 
-<div class="card">
+<div class="card paid-card">
 <h3>Почему мне нельзя это иметь?</h3>
 <p class="note">Ограничивающие установки и программы, которые не позволяют приблизиться к состоянию моей точки Б. Самая мощная часть дневника — она помогает увидеть наши ограничения и в моменте их поменять.</p>
 <p class="note">Записываем всё, что будет приходить в голову, например: ✦ Я не верю, что у меня получится ✦ Деньги тяжело зарабатываются ✦ Я не доверяю Богу</p>
@@ -396,7 +408,7 @@ body::before {
 <button class="exbtn" data-ex="ex_limit">примеры ✦</button>
 </div>
 
-<div class="card">
+<div class="card paid-card">
 <h3>Какие действия сегодня приблизят меня к моей точке Б?</h3>
 <p class="note">Прописываем конкретные материальные действия и маленькие шаги. 💡 Тот самый список задач, благодаря которому мы будем подтверждать своё намерение.</p>
 <button class="exbtn" data-ex="ex_actions">примеры ✦</button>
@@ -404,7 +416,7 @@ body::before {
 <button type="button" class="exbtn lineadd" data-add="t_step">+ добавить строку</button>
 </div>
 
-<div class="card">
+<div class="card paid-card">
 <h3>Вопрос Вселенной на этот день</h3>
 <p class="note">Ответ на какой вопрос или запрос приблизит меня к моей точке Б?</p>
 <button class="exbtn" data-ex="ex_universe">примеры ✦</button>
@@ -412,7 +424,7 @@ body::before {
 <button type="button" class="exbtn lineadd" data-add="t_ask">+ добавить строку</button>
 </div>
 
-<div class="card">
+<div class="card paid-card">
 <p><span class="wineheart">♥</span> <b>Помни: не нужно делать всё идеально!</b></p>
 <p class="note">Важно просто быть в контакте с собой и своим состоянием каждый день, делать записи ежедневно.</p>
 <p class="note">❗ Если пропускаешь какой-то день — ничего страшного. Главное — напиши, почему это произошло, например: не было энергии что-либо делать.</p>
@@ -733,7 +745,8 @@ var tabs = {about:'tab-about', today:'tab-today', pb:'tab-pb', goals:'tab-goals'
 var pageTitles = {about:'О Дневнике', today:'Ежедневная практика', pb:'Точка Б', goals:'Цели', archive:'Архив'};
 function switchTab(name){
 flushPending(false);
-if(!hasAccess && name!=='about' && name!=='shop') name = 'shop';
+if(!hasAccess && name!=='about' && name!=='shop' && name!=='today') name = 'shop';
+if(!hasAccess && name==='today') document.body.classList.add('trial');
 Object.keys(tabs).forEach(function(k){
 document.getElementById(tabs[k]).style.display = (k===name?'':'none');
 });
@@ -779,7 +792,7 @@ var key = el.getAttribute('data-f');
 var v = el.value;
 if(key.indexOf('t_')===0){ days[dateStr][key] = v; }
 pending[key] = el;
-if(key.indexOf('pb_s')===0 || key.indexOf('gy_s')===0) updatePbCounts();
+if(key.indexOf('pb_s')===0 || key.indexOf('gy_s')===0) updatePbCounts(); 
 savebars.forEach(function(b){ b.classList.add('show'); });
 }
 fields().forEach(function(el){
@@ -1015,6 +1028,7 @@ document.getElementById('btn-channel').addEventListener('click', function(){ ope
 document.getElementById('btn-ipaid').addEventListener('click', function(){
 toast('Спасибо! Напиши Анне в личку — активирую доступ в течение пары минут 💛');
 });
+document.getElementById('btn-trial-buy').addEventListener('click', function(){ switchTab('shop'); });
 // ---- архив ----
 function renderArchive(){
 var list = document.getElementById('archlist');
@@ -1044,7 +1058,7 @@ return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString('ru-RU',{day:'numeric'
 }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
-loadAll(); updCalc(); refreshHints(); updatePbCounts();
+loadAll(); updCalc(); refreshHints(); updatePbCounts(); switchTab(hasAccess ? 'about' : 'today');
 })();
 </script>
 </body>
