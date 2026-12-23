@@ -96,6 +96,14 @@ ul.clean li{margin:4px 0}
   text-align:center;
 }
 .toast.show{opacity:1}
+  .savebar{
+  position:fixed; left:50%; bottom:calc(78px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(16px);
+  background:var(--accent); color:#F6EFE4; border:none; border-radius:24px;
+  font-family:'PT Serif', Georgia, serif; font-size:15px; padding:11px 28px;
+  box-shadow:0 6px 16px rgba(123,45,59,.28); z-index:50;
+  opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
+}
+.savebar.show{opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0)}
 nav{
   position:fixed; left:0; right:0; bottom:0; background:#F7F0E2; border-top:1px solid var(--line);
   padding:10px 4px calc(10px + env(safe-area-inset-bottom)); z-index:40;
@@ -523,6 +531,7 @@ nav{
 </div>
 
 <div class="toast" id="toast"></div>
+  <button class="savebar" id="savebar">Сохранить ✦</button>
 <nav>
   <div class="navrow">
     <button class="navitem" data-tab="about"><span class="dia">✦</span>О дневнике</button>
@@ -612,6 +621,7 @@ nav{
   var tabs = {about:'tab-about', today:'tab-today', pb:'tab-pb', goals:'tab-goals', archive:'tab-archive'};
   var pageTitles = {about:'О Дневнике', today:'Ежедневная практика', pb:'Точка Б', goals:'Цели', archive:'Архив'};
   function switchTab(name){
+  flushPending(false);
     Object.keys(tabs).forEach(function(k){
       document.getElementById(tabs[k]).style.display = (k===name?'':'none');
     });
@@ -628,6 +638,7 @@ nav{
   var subnavs = document.querySelectorAll('[data-g]');
   var gmap = {year:'g-year', month:'g-month', bonus:'g-bonus'};
   subnavs.forEach(function(p){
+    flushPending(false);
     p.addEventListener('click', function(){
       subnavs.forEach(function(x){ x.classList.toggle('on', x===p); });
       Object.keys(gmap).forEach(function(k){ document.getElementById(gmap[k]).style.display = (k===p.getAttribute('data-g')?'':'none'); });
@@ -649,19 +660,33 @@ nav{
     document.getElementById('inp-km').value = get('dn_bn_km','');
     document.getElementById('inp-sum').value = get('dn_bn_sum','');
   }
+    var pending = {};
+  var savebar = document.getElementById('savebar');
   function persistField(el){
     var key = el.getAttribute('data-f');
     var v = el.value;
-    if(key.indexOf('t_')===0){ days[dateStr][key] = v; saveDays(); }
-    else set('dn_'+key, v);
-        if(key.indexOf('pb_s')===0) updatePbCounts();
-    clearTimeout(toastT2);
-    toastT2 = setTimeout(function(){ toast('Сохранено ✓'); }, 400);
+    if(key.indexOf('t_')===0){ days[dateStr][key] = v; }
+    pending[key] = el;
+    if(key.indexOf('pb_s')===0) updatePbCounts();
+    savebar.classList.add('show');
   }
   fields().forEach(function(el){
     el.addEventListener('input', function(){ persistField(el); });
   });
   document.getElementById('inp-month').addEventListener('input', function(){ set('dn_gm_month', this.value); });
+  function flushPending(showToast){
+    Object.keys(pending).forEach(function(k){
+      var el = pending[k], key = el.getAttribute('data-f');
+      if(key.indexOf('t_')!==0) set('dn_'+key, el.value);
+    });
+    pending = {};
+    saveDays();
+    savebar.classList.remove('show');
+    if(showToast) toast('Сохранено ✓');
+  }
+  savebar.addEventListener('click', function(){ flushPending(true); });
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') flushPending(false); });
+  window.addEventListener('pagehide', function(){ flushPending(false); });
 
   // годовые подсказки в месяце
   function refreshHints(){
