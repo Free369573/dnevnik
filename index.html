@@ -1,318 +1,1057 @@
-      <div class="card"><h3>Родители / Дети <span class="pbcount" data-count="gy_s2">0 / 16</span></h3><p class="note">родители, дети, род</p><button class="exbtn" data-ex="ex_gy_s2">подсказка ✦</button><textarea data-f="gy_s2"></textarea></div>
-      <div class="card"><h3>Деньги <span class="pbcount" data-count="gy_s3">0 / 16</span></h3><p class="note">деньги, бизнес, реализация, капитал</p><button class="exbtn" data-ex="ex_gy_s3">подсказка ✦</button><textarea data-f="gy_s3"></textarea></div>
-      <div class="card"><h3>Окружение <span class="pbcount" data-count="gy_s4">0 / 16</span></h3><p class="note">друзья, проявленность, комьюнити, яркость жизни</p><button class="exbtn" data-ex="ex_gy_s4">подсказка ✦</button><textarea data-f="gy_s4"></textarea></div>
-      <div class="card"><h3>Творчество <span class="pbcount" data-count="gy_s5">0 / 16</span></h3><p class="note">хобби, развитие, духовность</p><button class="exbtn" data-ex="ex_gy_s5">подсказка ✦</button><textarea data-f="gy_s5"></textarea></div>
-    </div>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мой дневник</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#F3ECDF; --card:#FBF6EC; --card2:#F8F1E3;
+--ink:#3E2E26; --muted:#8A7A6A; --accent:#7B2D3B; --accent2:#8C3A47;
+--gold:#B08A47; --gold2:#C9A45C; --line:#E4D8C3; --ok:#5F7A4E;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+background:var(--bg); color:var(--ink);
+font-family:'PT Serif', Georgia, serif; font-size:17px; line-height:1.55;
+padding-bottom:92px; min-height:100vh;
+}
+.wrap{max-width:640px; margin:0 auto; padding:20px 18px 30px}
+.diamonds{letter-spacing:14px; color:var(--gold); font-size:13px; text-align:center; padding-top:10px}
+h1{
+font-family:'Playfair Display', Georgia, serif; font-weight:600; text-align:center;
+font-size:34px; letter-spacing:3px; color:var(--accent); margin:6px 0 2px; text-transform:uppercase;
+}
+.sub{font-family:'Playfair Display', Georgia, serif; font-style:italic; text-align:center; color:var(--muted); margin-bottom:4px}
+.dateday{font-family:'Playfair Display', Georgia, serif; font-style:italic; text-align:center; color:var(--gold); margin:2px 0 14px}
+.card{
+background:var(--card); border:1px solid var(--line); border-radius:18px;
+padding:18px 18px 16px; margin:14px 0; box-shadow:0 1px 0 rgba(122,93,52,.06);
+}
+.card h3{
+font-family:'Playfair Display', Georgia, serif; font-size:14px; letter-spacing:2.5px;
+text-transform:uppercase; color:var(--accent2); margin:0 0 10px; font-weight:600;
+}
+.card p{margin:0 0 12px}
+.card p:last-child{margin-bottom:0}
+.lead{font-family:'Playfair Display', Georgia, serif; font-style:italic; font-size:18px; color:var(--ink); margin:0 0 12px}
+.q{font-family:'Playfair Display', Georgia, serif; font-style:italic; font-size:20px; color:var(--accent); margin:14px 0 12px; padding-left:14px; border-left:2px solid var(--gold)}
+.hr{border:none; border-top:1px solid var(--line); margin:14px 0}
+.note{font-size:14px; color:var(--muted); font-style:italic}
+.goldstar{color:var(--gold)}
+.wineheart{color:var(--accent)}
+label.fld{
+display:block; font-size:12px; letter-spacing:2px; text-transform:uppercase;
+color:var(--gold); margin:14px 0 6px; font-weight:700;
+}
+input[type=text], textarea{
+width:100%; background:var(--card2); border:1px solid var(--line); border-radius:12px;
+color:var(--ink); font-family:'PT Serif', Georgia, serif; font-size:16px; padding:11px 13px; outline:none;
+}
+input[type=text]:focus, textarea:focus{border-color:var(--gold)}
+textarea{min-height:88px; resize:vertical}
+.btn{
+display:inline-block; background:var(--accent); color:#F6EFE4; border:none; border-radius:24px;
+font-family:'PT Serif', Georgia, serif; font-size:16px; padding:12px 26px; margin-top:12px;
+}
+.btn.gold{background:transparent; color:var(--accent); border:1px solid var(--gold)}
+.btn.small{font-size:14px; padding:9px 18px; margin-top:8px}
+.pills{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0}
+.pill{
+border:1px solid var(--gold); color:var(--accent); background:transparent; border-radius:22px;
+font-family:'PT Serif', Georgia, serif; font-size:15px; padding:8px 16px;
+}
+.pill.on{background:var(--accent); color:#F6EFE4; border-color:var(--accent)}
+.pill.mini{font-size:13px; padding:6px 13px}
+.exbtn{
+display:inline-block; background:transparent; border:1px dashed var(--gold); color:var(--gold);
+border-radius:18px; font-size:13px; font-style:italic; padding:5px 13px; margin-top:8px;
+}
+.hintbox{
+background:var(--card2); border:1px solid var(--line); border-radius:14px;
+padding:12px 14px; margin-top:10px; font-size:15px;
+}
+.hintbox b{color:var(--accent)}
+ul.clean{margin:0 0 10px; padding-left:20px}
+ul.clean li{margin:4px 0}
+.yes{color:var(--ok)}
+.no{color:var(--accent2)}
+.tag{
+display:inline-block; font-size:11px; letter-spacing:2px; text-transform:uppercase;
+color:var(--gold); border:1px solid var(--gold); border-radius:14px; padding:2px 10px; margin-bottom:8px;
+}
+.banner{
+background:var(--card2); border:1px solid var(--gold); border-radius:14px;
+padding:12px 14px; margin:12px 0; font-size:15px;
+}
+.banner b{color:var(--accent)}
+.toast{
+position:fixed; left:50%; bottom:104px; transform:translateX(-50%);
+background:var(--accent); color:#F6EFE4; border-radius:20px; padding:9px 20px;
+font-size:14px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:60; max-width:90%;
+text-align:center;
+}
+.toast.show{opacity:1}
+.savebar{
+display:block; width:100%; background:var(--accent); color:#F6EFE4; border:none; border-radius:24px;
+font-family:'PT Serif', Georgia, serif; font-size:16px; padding:12px 26px; margin:16px 0 6px;
+opacity:0; pointer-events:none; transition:opacity .25s;
+}
+.savebar.show{opacity:1; pointer-events:auto}
+nav{
+position:fixed; left:0; right:0; bottom:0; background:#F7F0E2; border-top:1px solid var(--line);
+padding:10px 4px calc(10px + env(safe-area-inset-bottom)); z-index:40;
+}
+.navrow{display:flex; max-width:640px; margin:0 auto}
+.navitem{
+flex:1; background:none; border:none; color:var(--muted); font-family:'PT Serif', Georgia, serif;
+font-size:13px; padding:2px 0;
+}
+.navitem .dia{display:block; font-size:14px; color:var(--muted); margin-bottom:2px}
+.navitem.on{color:var(--accent); font-weight:700}
+.navitem.on .dia{color:var(--accent)}
+.subnav{display:flex; gap:8px; margin:16px 0 4px}
+.overlay{
+position:fixed; inset:0; background:rgba(46,32,24,.45); z-index:70;
+opacity:0; pointer-events:none; transition:opacity .25s;
+}
+.overlay.show{opacity:1; pointer-events:auto}
+.sheet{
+position:fixed; left:0; right:0; bottom:0; z-index:75; background:var(--card);
+border-radius:22px 22px 0 0; border-top:1px solid var(--gold);
+max-width:640px; margin:0 auto; padding:18px 20px calc(20px + env(safe-area-inset-bottom));
+transform:translateY(105%); transition:transform .3s; max-height:75vh; overflow:auto;
+}
+.sheet.show{transform:translateY(0)}
+.sheet h4{
+font-family:'Playfair Display', Georgia, serif; font-size:16px; letter-spacing:2px;
+text-transform:uppercase; color:var(--accent); margin:0 0 10px;
+}
+.sheet .close{position:absolute; right:16px; top:14px; background:none; border:none; font-size:22px; color:var(--gold)}
+.sheet li{margin:6px 0}
+.architem{
+border:1px solid var(--line); border-radius:16px; background:var(--card);
+margin:12px 0; overflow:hidden;
+}
+.archhead{
+width:100%; text-align:left; background:none; border:none; padding:14px 16px;
+font-family:'Playfair Display', Georgia, serif; font-size:16px; color:var(--accent);
+display:flex; justify-content:space-between; align-items:center;
+}
+.archbody{display:none; padding:0 16px 14px; font-size:15px}
+.architem.open .archbody{display:block}
+.calc{
+font-family:'Playfair Display', Georgia, serif; font-style:italic; font-size:18px;
+color:var(--accent); background:var(--card2); border:1px solid var(--gold);
+border-radius:14px; padding:12px 14px; margin-top:10px;
+}
+.gyhint{font-size:13px; color:var(--muted); font-style:italic; margin:2px 0 4px}
 
-    <!-- Вкладка МЕСЯЦ -->
-    <div id="g-month" style="display:none">
-      <div class="card">
-        <h3>Финансы месяца</h3>
-        <p class="note">Укажите планируемый доход и расходы, а также ключевые финансовые цели на месяц.</p>
-        <div class="lines">
-          <div class="linerow">
-            <input type="text" placeholder="Доход (руб.)" data-f="gm_income">
-            <input type="text" placeholder="Расходы (руб.)" data-f="gm_expense">
-          </div>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Шаги месяца</h3>
-        <p class="note">3–5 ключевых действий, которые продвинут вас к годовым целям.</p>
-        <div class="lines" data-list="gm_steps"></div>
-        <button type="button" class="exbtn lineadd" data-add="gm_steps">+ добавить строку</button>
-      </div>
-      <div class="card">
-        <h3>Главный фокус месяца</h3>
-        <p class="note">Одна главная тема или сфера, которой вы уделяете повышенное внимание в этом месяце.</p>
-        <textarea data-f="gm_focus" style="min-height:100px"></textarea>
-      </div>
-    </div>
+/* --- сворачиваемый блок --- */
+.foldhead{cursor:pointer}
+.foldhead .arr{float:right; color:var(--gold); transition:transform .2s; font-size:13px}
+.fold.open .foldhead .arr{transform:rotate(180deg)}
+.foldbody{display:none}
+.fold.open .foldbody{display:block}
 
-    <!-- Вкладка БОНУС -->
-    <div id="g-bonus" style="display:none">
-      <div class="bn-lead"><span class="bn-title">Бонус ✦</span><br><span class="bn-dia">денежная ходьба с калькулятором</span></div>
-      <div class="card">
-        <p class="bn-sub">Как это работает</p>
-        <p>Денежная ходьба — это практика, которая соединяет движение, намерение и подсчёт. Вы идёте и мысленно «зарабатываете» условные единицы за каждый шаг. Это помогает перестроить отношение к деньгам и увидеть новые возможности.</p>
-        <p>Ниже — простой калькулятор: вводите длину шага и количество шагов, система покажет «заработок».</p>
-      </div>
-      <div class="card">
-        <div class="bnrow">
-          <div class="bnr-name">Длина шага (см)</div>
-          <div class="bnr-sum"><input type="number" id="bonus-step" value="70"></div>
-        </div>
-        <div class="bnrow">
-          <div class="bnr-name">Шаги за прогулку</div>
-          <div class="bnr-sum"><input type="number" id="bonus-walk" value="5000"></div>
-        </div>
-        <div class="bnrow">
-          <div class="bnr-name">Стоимость шага (руб.)</div>
-          <div class="bnr-sum"><input type="number" id="bonus-rate" value="1"></div>
-        </div>
-        <div class="calc" id="bonus-result">Результат: 0 ₽</div>
-        <button class="exbtn" id="bonus-calc">Рассчитать ✦</button>
-      </div>
-      <div class="card">
-        <p class="note">Помните: это метафора и инструмент для работы с мышлением. Реальные деньги приходят через реальные действия, но эта практика помогает снять внутренние блоки и увидеть новые пути.</p>
-      </div>
-    </div>
+/* --- шапка и колёса времени --- */
+.miniapp{font-family:'Playfair Display', Georgia, serif; font-style:italic; text-align:center; color:var(--muted); font-size:14px; letter-spacing:1px; margin:0 0 4px}
+.pagetitle{font-family:'Playfair Display', Georgia, serif; text-align:center; color:var(--accent); font-size:15px; letter-spacing:2.5px; text-transform:uppercase; margin:2px 0 14px; position:relative; padding-bottom:9px}
+.pagetitle:after{content:''; position:absolute; left:50%; transform:translateX(-50%); bottom:0; width:64px; height:1px; background:var(--gold)}
+.wheels{display:flex; gap:12px; margin:12px 0 2px}
+.wheelcol{flex:1; min-width:0}
+.wheelwrap{position:relative}
+.wheelwrap:before,.wheelwrap:after{content:''; position:absolute; left:8%; right:8%; height:1px; background:var(--gold); opacity:.85; z-index:1; pointer-events:none}
+.wheelwrap:before{top:calc(50% - 21px)}
+.wheelwrap:after{bottom:calc(50% - 21px)}
+.wheel{height:168px; overflow-y:auto; scroll-snap-type:y mandatory; -webkit-overflow-scrolling:touch; padding:63px 0}
+.wheel .wh{height:42px; scroll-snap-align:center; display:flex; align-items:center; justify-content:center; font-size:19px; color:var(--muted); font-family:'Playfair Display', Georgia, serif; cursor:pointer; transition:color .15s}
+.wheel .wh.on{color:var(--accent); font-weight:700; font-size:21px}
+.remnote{min-height:1.5em}
+/* --- вкладка Бонус --- */
+.bn-lead{text-align:center; margin:6px 0 4px}
+.bn-title{font-family:'Playfair Display', Georgia, serif; font-weight:700; font-size:21px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent)}
+.bn-dia{color:var(--gold); font-size:13px; margin:4px 0}
+.bn-sub{font-family:'Playfair Display', Georgia, serif; font-size:15px; letter-spacing:2px; text-transform:uppercase; color:var(--gold)}
+.bnrow{display:flex; gap:8px; margin:8px 0; align-items:center}
+.bnrow .bnr-name{flex:1.6; min-width:0}
+.bnrow .bnr-sum{flex:1; min-width:0}
+.bnr-del{background:none; border:1px solid var(--line); color:var(--muted); border-radius:10px; font-size:14px; padding:6px 9px; line-height:1; cursor:pointer}
+/* --- построчные блоки «Сегодня» --- */
+.lines{margin-top:8px}
+.linerow{display:flex; gap:8px; margin:6px 0; align-items:center}
+.linerow input{flex:1; min-width:0; padding:10px 13px; font-size:16px}
+.linedel{background:none; border:1px solid var(--line); color:var(--muted); border-radius:10px; font-size:14px; padding:6px 9px; line-height:1; cursor:pointer}
+.lineadd{margin-top:6px}
+/* --- вкладка Точка Б --- */
+.btrow{display:flex; gap:8px; flex-wrap:wrap; margin:2px 0 4px}
+.pbcount{float:right; font-size:11px; letter-spacing:1px; color:var(--gold); border:1px solid var(--gold); border-radius:12px; padding:2px 9px; font-weight:400; font-family:'PT Serif', Georgia, serif; text-transform:none}
+</style>
+<style>
+/* аккуратные кнопки — как на прошлой версии */
+.pill{ padding:10px 20px; font-size:16px; border-radius:24px; }
+.pill.on{ background:var(--accent); }
+.exbtn{
+background:var(--card2); border:1px solid var(--gold);
+color:var(--gold); border-radius:20px; font-size:14px;
+padding:8px 18px; font-style:italic; cursor:pointer;
+}
+.exbtn:hover{ background:var(--card); }
+.foldhead{
+display:flex; justify-content:space-between; align-items:center;
+cursor:pointer; padding:4px 0;
+}
+.foldhead .arr{ transition:transform .25s; }
+.fold.open .foldhead .arr{ transform:rotate(180deg); }
+.card{ box-shadow:0 6px 16px rgba(160,120,130,.10); }
+textarea:focus, input:focus{ border-color:var(--gold); }
+/* --- цветок жизни на подложке --- */
+body::before{
+content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+opacity:.30;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='69.3'%3E%3Cg fill='none' stroke='%23B08A47' stroke-width='0.8'%3E%3Ccircle cx='0' cy='0' r='40'/%3E%3Ccircle cx='40' cy='0' r='40'/%3E%3Ccircle cx='20' cy='34.6' r='40'/%3E%3Ccircle cx='20' cy='-34.6' r='40'/%3E%3Ccircle cx='20' cy='69.3' r='40'/%3E%3Ccircle cx='0' cy='69.3' r='40'/%3E%3Ccircle cx='40' cy='69.3' r='40'/%3E%3C/g%3E%3C/svg%3E");
+}
+.wrap{position:relative; z-index:1}
+/* --- витрина --- */
+.shopcard{background:var(--card); border:1px solid var(--gold); border-radius:18px; padding:22px 18px; margin:14px 0; text-align:center; box-shadow:0 6px 16px rgba(160,120,130,.10)}
+.shop-title{font-family:'Playfair Display', Georgia, serif; font-size:24px; letter-spacing:3px; text-transform:uppercase; color:var(--accent)}
+.shop-dia{color:var(--gold); margin:4px 0 8px}
+#tab-shop .btn{width:100%; margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
 
-    <button class="savebar">Сохранить ✦</button>
-  </section>
+<div class="diamonds">✦ ✦ ✦</div>
+<h1>Мой дневник</h1>
+<div class="miniapp">мини-приложение</div>
+<div class="dateday" id="dateline"></div>
+<div class="pagetitle" id="pagetitle">О Дневнике</div>
 
-  <!-- ============ АРХИВ ============ -->
-  <section id="tab-archive" style="display:none">
-    <div class="card">
-      <h3>Ваш путь по датам</h3>
-      <p class="note">Здесь хранятся все ваши записи. Вы можете просматривать их по датам и видеть, как меняется ваше состояние и прогресс.</p>
-    </div>
-    <div class="architem" id="arch-template" style="display:none">
-      <button class="archhead" type="button">
-        <span class="arch-date">Дата</span>
-        <span class="arr">▾</span>
-      </button>
-      <div class="archbody">
-        <p class="note">Здесь будет содержимое записи за эту дату.</p>
-      </div>
-    </div>
-    <div id="archive-list"></div>
-  </section>
+<!-- ============ О ДНЕВНИКЕ ============ -->
+<section id="tab-about">
+<div class="sub">зачем он нужен и как им пользоваться</div>
+<div class="card">
+<p>В этой методологии мы исходим из простого, но очень важного понимания: одного желания или одного действия недостаточно, чтобы в жизни действительно что-то изменилось.</p>
+<p>Результат появляется тогда, когда мы одновременно работаем и с внутренним состоянием, и с конкретными шагами в реальности.</p>
+</div>
+<div class="card fold" id="focusfold">
+<h3 class="foldhead">Фокус <span class="arr">▾</span></h3>
+<div class="foldbody">
+<p>Даже спортсмены, помимо ежедневных тренировок, постоянно представляют пьедестал и свои победы.</p>
+<p>Когда мы уделяем чему-то повышенное внимание — мы начинаем чаще замечать это в окружающем мире. Это феномен Баадера–Майнхоф: так работает фокус.</p>
+<p>Суть в том, чтобы менять своё восприятие и внимание, увеличивая концентрацию на желаемых событиях и ситуациях.</p>
+<p class="q">А там, где фокус — там и результат.</p>
+<p>Когда мы каждый день возвращаем внимание к точке Б, мы приучаем свой мозг и своё восприятие к новой реальности. Мозг начинает находить возможности, совпадения и ресурсы — то, что раньше было невидимо.</p>
+</div>
+</div>
+<div class="card">
+<p><b>Именно поэтому методология целей на 2026 год строится по такой формуле достижения успеха:</b></p>
+<p><b><span class="goldstar">✦</span> Дневник самопрограммирования</b></p>
+<p><b><span class="goldstar">✦</span> Годовые цели</b></p>
+<p><b><span class="goldstar">✦</span> Месячные цели</b></p>
+<p>— Дневник самопрограммирования и медитации отвечают за состояние — за то, из какой точки мы живём, принимаем решения и взаимодействуем с миром</p>
+<p>— Годовые и месячные цели — это уже действия, которые мы совершаем в материальной реальности</p>
+<p><b>Когда состояние и действия соединяются, появляется ощущение целостности и именно в этой точке начинают происходить реальные изменения</b> <span class="wineheart">♥</span></p>
+</div>
+<div class="card">
+<h3>Запретов нет</h3>
+<p>В этом дневнике не существует «правильно» и «неправильно». Если сегодня нет сил писать красивые вещи — пиши честные. Если вместо благодарности выходит усталость — пусть это тоже будет благодарностью себе за то, что ты пришла на страницу.</p>
+<p>Например: «не было энергии что-либо делать». Честность важнее идеальности.</p>
+</div>
+<div class="card">
+<h3>Как устроен дневник</h3>
+<p><i>Дневник — это шаги к точке Б: каждый блок ведёт тебя к той версии себя, которую ты описываешь как свою лучшую.</i></p>
+<p><b><span class="goldstar">✦</span> «Сегодня»</b> — сердце практики: благодарности, победа дня, шаг к точке Б и чудо дня. Заполняется каждый день.</p>
+<p><b><span class="goldstar">✦</span> «Точка Б»</b> — твой идеальный день через год. Пишется только один раз — в начале заполнения дневника.</p>
+<p><b><span class="goldstar">✦</span> «Цели»</b> — цели года по сферам и месяц с финансами и фокусом. Внутри живёт «Бонус ✦» — денежная ходьба.</p>
+<p><b><span class="goldstar">✦</span> «Архив»</b> — все твои записи по датам: видно путь.</p>
+</div>
+<div class="card">
+<label class="fld">Ваше имя</label>
+<input type="text" id="inp-name" placeholder="Как к вам обращаться?">
+<p class="note" style="margin-top:10px">Имя хранится только на вашем устройстве — им будут подписаны приветствия в дневнике. Оно не отправляется никуда дальше вашего телефона.</p>
+</div>
+<div class="card">
+<h3>Напоминание о практике</h3>
+<p class="note">Выберите удобное время (по Москве). Бот пришлёт сообщение с кнопкой «Открыть дневник» в выбранное время каждый день.</p>
+<div class="wheels">
+<div class="wheelcol">
+<div class="wheelwrap">
+<div class="wheel" id="wheel-h">
+<div class="wh" data-v="0">0</div>
+<div class="wh" data-v="1">1</div>
+<div class="wh" data-v="2">2</div>
+<div class="wh" data-v="3">3</div>
+<div class="wh" data-v="4">4</div>
+<div class="wh" data-v="5">5</div>
+<div class="wh" data-v="6">6</div>
+<div class="wh" data-v="7">7</div>
+<div class="wh" data-v="8">8</div>
+<div class="wh" data-v="9">9</div>
+<div class="wh" data-v="10">10</div>
+<div class="wh" data-v="11">11</div>
+<div class="wh" data-v="12">12</div>
+<div class="wh" data-v="13">13</div>
+<div class="wh" data-v="14">14</div>
+<div class="wh" data-v="15">15</div>
+<div class="wh" data-v="16">16</div>
+<div class="wh" data-v="17">17</div>
+<div class="wh" data-v="18">18</div>
+<div class="wh" data-v="19">19</div>
+<div class="wh" data-v="20">20</div>
+<div class="wh" data-v="21">21</div>
+<div class="wh" data-v="22">22</div>
+<div class="wh" data-v="23">23</div>
+</div>
+</div>
+</div>
+<div class="wheelcol">
+<div class="wheelwrap">
+<div class="wheel" id="wheel-m">
+<div class="wh" data-v="0">00</div>
+<div class="wh" data-v="5">05</div>
+<div class="wh" data-v="10">10</div>
+<div class="wh" data-v="15">15</div>
+<div class="wh" data-v="20">20</div>
+<div class="wh" data-v="25">25</div>
+<div class="wh" data-v="30">30</div>
+<div class="wh" data-v="35">35</div>
+<div class="wh" data-v="40">40</div>
+<div class="wh" data-v="45">45</div>
+<div class="wh" data-v="50">50</div>
+<div class="wh" data-v="55">55</div>
+</div>
+</div>
+</div>
+</div>
+<p class="note remnote" id="remnote" style="text-align:center; margin-top:8px">Прокрутите колёса и выберите время</p>
+<button class="btn small" id="btn-start">Старт у бота</button>
+<p class="note" style="margin-top:10px">Нажмите «Старт у бота» один раз — так Telegram разрешит боту писать вам. Напоминание придёт в выбранное время каждый день.</p>
+</div>
+</section>
 
-  <!-- ============ ПОДВАЛ (NAV) ============ -->
-  <nav>
-    <div class="navrow">
-      <button class="navitem on" data-tab="about">
-        <span class="dia">О дневнике</span>
-        <span class="diamonds" style="font-size:10px; letter-spacing:6px">✦</span>
-      </button>
-      <button class="navitem" data-tab="today">
-        <span class="dia">Сегодня</span>
-        <span class="diamonds" style="font-size:10px; letter-spacing:6px">✦</span>
-      </button>
-      <button class="navitem" data-tab="pb">
-        <span class="dia">Точка Б</span>
-        <span class="diamonds" style="font-size:10px; letter-spacing:6px">✦</span>
-      </button>
-      <button class="navitem" data-tab="goals">
-        <span class="dia">Цели</span>
-        <span class="diamonds" style="font-size:10px; letter-spacing:6px">✦</span>
-      </button>
-      <button class="navitem" data-tab="archive">
-        <span class="dia">Архив</span>
-        <span class="diamonds" style="font-size:10px; letter-spacing:6px">✦</span>
-      </button>
-    </div>
-  </nav>
+<!-- ============ СЕГОДНЯ ============ -->
+<section id="tab-today" style="display:none">
+<div class="card">
+<h3>Состояние дня</h3>
+<p class="note">Как вы себя чувствуете сейчас? Одно слово — без оценок.</p>
+<div class="pills" id="statepills">
+<button class="pill" data-s="спокойствие">спокойствие</button>
+<button class="pill" data-s="энергия">энергия</button>
+<button class="pill" data-s="усталость">усталость</button>
+<button class="pill" data-s="тревога">тревога</button>
+<button class="pill" data-s="вдохновение">вдохновение</button>
+<button class="pill" data-s="тишина">тишина</button>
+<button class="pill" data-s="радость">радость</button>
+</div>
+</div>
 
-  <!-- ============ МОДАЛЬНЫЕ ОКНА (SHEET) ============ -->
-  <div class="overlay" id="overlay"></div>
-  <div class="sheet" id="sheet">
-    <button class="close" type="button">&times;</button>
-    <h4>Примеры и подсказки</h4>
-    <div id="sheet-content"></div>
-  </div>
+<div class="card">
+<h3>Благодарности за прошедший день</h3>
+<p class="note">с определённой целью — заметить всё хорошее, что у нас есть. Делаем обзор всего, что произошло за последние 24 часа, и выписываем то, за что мы благодарны. Минимум 5 пунктов. Ограничений нет — чем больше, тем лучше))</p>
+<button class="exbtn" data-ex="ex_gr_day">примеры ✦</button>
+<div class="lines" data-list="t_gr"></div>
+<button type="button" class="exbtn lineadd" data-add="t_gr">+ добавить строку</button>
+</div>
 
-  <!-- ============ ТОСТ (УВЕДОМЛЕНИЕ) ============ -->
-  <div class="toast" id="toast"></div>
+<div class="card">
+<h3>Благодарности за то, чего ещё нет</h3>
+<p class="note">Здесь мы благодарим за то, чего у нас ещё пока нет!</p>
+<button class="exbtn" data-ex="ex_gr_future">примеры ✦</button>
+<div class="lines" data-list="t_future"></div>
+<button type="button" class="exbtn lineadd" data-add="t_future">+ добавить строку</button>
+</div>
+
+<div class="card">
+<h3>Привет себе из будущего</h3>
+<p class="note">Пишем благодарность себе из точки Б за то, что какое-то желание исполнилось. Представь, будто сегодняшний ты благодаришь прошлогоднего себя за ту жизнь, которую сейчас имеешь. Каждый день можешь брать одно желание, рассказывать о нём и благодарить.</p>
+<button class="exbtn" data-ex="ex_hello">примеры ✦</button>
+<div class="lines" data-list="t_hello"></div>
+<button type="button" class="exbtn lineadd" data-add="t_hello">+ добавить строку</button>
+</div>
+
+<div class="card">
+<h3>Какое состояние сегодня приближает меня к точке Б</h3>
+<button class="exbtn" data-ex="ex_state">примеры ✦</button>
+<div class="lines" data-list="t_state"></div>
+<button type="button" class="exbtn lineadd" data-add="t_state">+ добавить строку</button>
+</div>
+
+<div class="card">
+<h3>Что поможет сегодня быть в этом состоянии?</h3>
+<p class="note">Маленькие действия и ритуалы, которые помогут приблизиться к состоянию точки Б. А также: где я могу получить такие же эмоции, как в моей точке Б?</p>
+<button class="exbtn" data-ex="ex_help">примеры ✦</button>
+<div class="lines" data-list="t_help"></div>
+<button type="button" class="exbtn lineadd" data-add="t_help">+ добавить строку</button>
+</div>
+
+<div class="card">
+<h3>Почему мне нельзя это иметь?</h3>
+<p class="note">Ограничивающие установки и программы, которые не позволяют приблизиться к состоянию моей точки Б. Самая мощная часть дневника — она помогает увидеть наши ограничения и в моменте их поменять.</p>
+<p class="note">Записываем всё, что будет приходить в голову, например: ✦ Я не верю, что у меня получится ✦ Деньги тяжело зарабатываются ✦ Я не доверяю Богу</p>
+<div class="lines" data-list="t_limit"></div>
+<button type="button" class="exbtn lineadd" data-add="t_limit">+ добавить строку</button>
+<div class="hintbox"><b>И я даю этому место и выбираю по-другому! Сегодня я создаю новый сценарий и выбираю</b> — и пишем то, какими мы создаём себя сегодня, контексты, которыми меняем наши ограничивающие программы.</div>
+<div class="lines" data-list="t_new"></div>
+<button type="button" class="exbtn lineadd" data-add="t_new">+ добавить строку</button>
+<button class="exbtn" data-ex="ex_limit">примеры ✦</button>
+</div>
+
+<div class="card">
+<h3>Какие действия сегодня приблизят меня к моей точке Б?</h3>
+<p class="note">Прописываем конкретные материальные действия и маленькие шаги. 💡 Тот самый список задач, благодаря которому мы будем подтверждать своё намерение.</p>
+<button class="exbtn" data-ex="ex_actions">примеры ✦</button>
+<div class="lines" data-list="t_step"></div>
+<button type="button" class="exbtn lineadd" data-add="t_step">+ добавить строку</button>
+</div>
+
+<div class="card">
+<h3>Вопрос Вселенной на этот день</h3>
+<p class="note">Ответ на какой вопрос или запрос приблизит меня к моей точке Б?</p>
+<button class="exbtn" data-ex="ex_universe">примеры ✦</button>
+<div class="lines" data-list="t_ask"></div>
+<button type="button" class="exbtn lineadd" data-add="t_ask">+ добавить строку</button>
+</div>
+
+<div class="card">
+<p><span class="wineheart">♥</span> <b>Помни: не нужно делать всё идеально!</b></p>
+<p class="note">Важно просто быть в контакте с собой и своим состоянием каждый день, делать записи ежедневно.</p>
+<p class="note">❗ Если пропускаешь какой-то день — ничего страшного. Главное — напиши, почему это произошло, например: не было энергии что-либо делать.</p>
+</div>
+</section>
+<!-- ============ ТОЧКА Б ============ -->
+<section id="tab-pb" style="display:none">
+<div class="card">
+<h3>Мой идеальный день через год</h3>
+<p class="note">Детально прописываем своё видение</p>
+<div class="btrow">
+<button class="exbtn" data-ex="ex_pb_hint">подсказка ✦</button>
+<button class="exbtn" data-ex="ex_pb_example">Пример идеального дня ✦</button>
+</div>
+<textarea data-f="pb_dream" style="min-height:150px"></textarea>
+</div>
+<div class="card">
+<h3>Баланс шести сфер</h3>
+<p>Пишем как реальный факт того, что у нас это уже есть.</p>
+<p class="note">Пропишите желания и достижения в каждой сфере. Настоящее ощущение счастья возможно только при балансе между сферами — не выбирайте только «удобные».</p>
+<p class="note">Что касается разделения сфер и тем — пиши как чувствуешь! Например, для одного музыка и вокал будет бизнесом, а для другого — хобби.</p>
+</div>
+<div class="card"><h3>Я <span class="pbcount" data-count="pb_s0">0 / 16</span></h3><p class="note">красота, здоровье, состояние</p><button class="exbtn" data-ex="ex_pb_self">подсказка ✦</button><textarea data-f="pb_s0"></textarea></div>
+<div class="card"><h3>Отношения <span class="pbcount" data-count="pb_s1">0 / 16</span></h3><p class="note">семья, секс, свидания</p><button class="exbtn" data-ex="ex_pb_gen">подсказка ✦</button><textarea data-f="pb_s1"></textarea></div>
+<div class="card"><h3>Родители / Дети <span class="pbcount" data-count="pb_s2">0 / 16</span></h3><p class="note">родители, дети, род</p><button class="exbtn" data-ex="ex_pb_gen">подсказка ✦</button><textarea data-f="pb_s2"></textarea></div>
+<div class="card"><h3>Деньги <span class="pbcount" data-count="pb_s3">0 / 16</span></h3><p class="note">деньги, бизнес, реализация, капитал</p><button class="exbtn" data-ex="ex_pb_gen">подсказка ✦</button><textarea data-f="pb_s3"></textarea></div>
+<div class="card"><h3>Окружение <span class="pbcount" data-count="pb_s4">0 / 16</span></h3><p class="note">друзья, проявленность, комьюнити, яркость жизни</p><button class="exbtn" data-ex="ex_pb_gen">подсказка ✦</button><textarea data-f="pb_s4"></textarea></div>
+<div class="card"><h3>Творчество <span class="pbcount" data-count="pb_s5">0 / 16</span></h3><p class="note">хобби, развитие, духовность</p><button class="exbtn" data-ex="ex_pb_gen">подсказка ✦</button><textarea data-f="pb_s5"></textarea></div>
+<button class="savebar">Сохранить ✦</button>
+</section>
+
+
+<!-- ============ ЦЕЛИ ============ -->
+<section id="tab-goals" style="display:none">
+<div class="subnav">
+<button class="pill on" data-g="year">Год</button>
+<button class="pill" data-g="month">Месяц</button>
+<button class="pill" data-g="bonus">Бонус ✦</button>
+</div>
+
+<div id="g-year">
+<div class="banner" id="startbanner"></div>
+<div class="card">
+<h3>Годовые цели формируются через действия</h3>
+<p>Они отвечают на вопрос: <b>что именно мне нужно сделать, чтобы эта жизнь стала моей реальностью?</b></p>
+<p>Поэтому каждая цель — это конкретное действие, которое можно измерить, и за выполнение которого вы берёте на себя полную ответственность.</p>
+<div class="hintbox"><b>💡 Очень важно: цели на год мы ставим сразу по всем сферам жизни!</b> Настоящее ощущение счастья и удовлетворённости возможно только тогда, когда между сферами есть баланс. Если одна из них проседает, это неизбежно отражается на общем состоянии, даже если в других всё складывается хорошо.</div>
+<p>Поэтому мы не выбираем только «важные» или «удобные» сферы — а смотрим на жизнь в целом.</p>
+</div>
+<div class="card">
+<button class="exbtn" data-ex="ex_gy_from">Откуда берутся годовые цели ✦</button>
+</div>
+<div class="card">
+<h3>Сколько целей мы ставим</h3>
+<p class="note">Напоминаю: цели на год мы ставим сразу по всем сферам жизни — для каждой сферы минимально рекомендуется поставить три цели.</p>
+<p class="note">Это количество позволяет задать движение и не оставить сферу без внимания. Оптимально — три или четыре, максимум пять.</p>
+<p class="note">Одна из ключевых идей методологии — каждая цель должна быть оцифрована: в конце года вы можете честно ответить себе — сделано или нет. Указывайте количество занятий, встреч, поездок, публикаций или других действий за год. Цифры подбираются не из желания «сделать побольше», а по отклику — из того, сколько времени и энергии вы реально готовы этому уделять. Так вы не перегружаете себя и при этом стабильно идёте к целям.</p>
+<button class="exbtn" data-ex="ex_year">примеры ✦</button>
+</div>
+<div class="card"><h3>Я <span class="pbcount" data-count="gy_s0">0 / 16</span></h3><p class="note">красота, здоровье, состояние</p><button class="exbtn" data-ex="ex_gy_s0">подсказка ✦</button><textarea data-f="gy_s0"></textarea></div>
+<div class="card"><h3>Отношения <span class="pbcount" data-count="gy_s1">0 / 16</span></h3><p class="note">семья, секс, свидания</p><button class="exbtn" data-ex="ex_gy_s1">подсказка ✦</button><textarea data-f="gy_s1"></textarea></div>
+<div class="card"><h3>Родители / Дети <span class="pbcount" data-count="gy_s2">0 / 16</span></h3><p class="note">родители, дети, род</p><button class="exbtn" data-ex="ex_gy_s2">подсказка ✦</button><textarea data-f="gy_s2"></textarea></div>
+<div class="card"><h3>Деньги <span class="pbcount" data-count="gy_s3">0 / 16</span></h3><p class="note">деньги, бизнес, реализация, капитал</p><button class="exbtn" data-ex="ex_gy_s3">подсказка ✦</button><textarea data-f="gy_s3"></textarea></div>
+<div class="card"><h3>Окружение <span class="pbcount" data-count="gy_s4">0 / 16</span></h3><p class="note">друзья, проявленность, комьюнити, яркость жизни</p><button class="exbtn" data-ex="ex_gy_s4">подсказка ✦</button><textarea data-f="gy_s4"></textarea></div>
+<div class="card"><h3>Творчество <span class="pbcount" data-count="gy_s5">0 / 16</span></h3><p class="note">хобби, развитие, духовность</p><button class="exbtn" data-ex="ex_gy_s5">подсказка ✦</button><textarea data-f="gy_s5"></textarea></div>
+
+<div class="banner">Один пункт — количество километров за год — живёт во вкладке <b>«Бонус ✦»</b>: денежная ходьба. Поставьте его в сферу «Я», «Творчество» или «Деньги» — туда, куда откликается.</div>
+<button class="savebar">Сохранить ✦</button>
+</div>
+
+<div id="g-month" style="display:none">
+<div class="card">
+<h3>Постановка целей на месяц</h3>
+<p class="note" style="text-align:center">от годового плана к ежемесячным действиям</p>
+<div class="banner"><b>Важное условие:</b> чтобы ставить месячные цели, у вас <b>обязательно</b> должны быть поставлены <b>годовые</b> цели. Неважно, когда вы подключились к методологии — сначала всегда ставятся годовые цели, затем месячные.</div>
+</div>
+<div class="card">
+<h3>Месяц</h3>
+<input type="text" id="inp-month" placeholder="Декабрь 2026">
+</div>
+<div class="card">
+<h3>Шаг 1. Финансы месяца</h3>
+<p class="note">Мы не откладываем деньги на «чёрный день» — потому что это исполнится. Суммы по трём статьям держим плюс-минус одинаковыми: так внутренний ребёнок притягивает деньги.</p>
+<label class="fld">Жизнь</label>
+<p class="note">бытовые расходы: продукты, аренда, коммунальные услуги</p>
+<textarea data-f="gm_life"></textarea>
+<label class="fld">Обязательства</label>
+<p class="note">кредиты, долги, регулярные платежи. Если обязательств нет — замените эту статью на «Большая мечта» или планирование путешествия</p>
+<textarea data-f="gm_debt"></textarea>
+<label class="fld">Хотелки</label>
+<p class="note">желания и удовольствия для себя</p>
+<textarea data-f="gm_wish"></textarea>
+<label class="fld">Большая мечта</label>
+<textarea data-f="gm_dream"></textarea>
+<label class="fld">Сумма на месяц</label>
+<input type="text" data-f="gm_sum" placeholder="Сколько планирую получить и потратить">
+<button class="exbtn" data-ex="ex_fin">примеры ✦</button>
+</div>
+<div class="card">
+<h3>Шаг 2. Цели по сферам</h3>
+<p class="note">Смотрим на годовые цели каждой сферы и выбираем, какой шаг делаем в этом месяце. Оцифровываем: должно быть понятно, как отследить выполнение. В среднем от трёх до пяти шагов на сферу, но хотя бы один шаг — в каждой сфере. Если появляется желание добавить новое, чего не было в годовых — это допустимо.</p>
+<button class="exbtn" data-ex="ex_step">примеры ✦</button>
+</div>
+<div class="card"><h3>Я</h3><div class="gyhint" data-gy="0"></div><textarea data-f="gm_s0" placeholder="Шаг месяца и как я пойму, что цель выполнена"></textarea></div>
+<div class="card"><h3>Отношения</h3><div class="gyhint" data-gy="1"></div><textarea data-f="gm_s1" placeholder="Шаг месяца и как я пойму, что цель выполнена"></textarea></div>
+<div class="card"><h3>Родители / Дети</h3><div class="gyhint" data-gy="2"></div><textarea data-f="gm_s2" placeholder="Шаг месяца и как я пойму, что цель выполнена"></textarea></div>
+<div class="card"><h3>Деньги</h3><div class="gyhint" data-gy="3"></div><textarea data-f="gm_s3" placeholder="Шаг месяца и как я пойму, что цель выполнена"></textarea></div>
+<div class="card"><h3>Окружение</h3><div class="gyhint" data-gy="4"></div><textarea data-f="gm_s4" placeholder="Шаг месяца и как я пойму, что цель выполнена"></textarea></div>
+<div class="card"><h3>Творчество</h3><div class="gyhint" data-gy="5"></div><textarea data-f="gm_s5" placeholder="Шаг месяца и как я пойму, что цель выполнена"></textarea></div>
+<div class="card">
+<h3>Шаг 3. Главный фокус месяца</h3>
+<p class="note">Есть одно самое важное направление, куда мы направляем главный фокус. Что наиболее важно? Что даст наибольший результат? Может быть, что-то, чего нет в годовых целях.</p>
+<div class="hintbox"><b>Если я делаю только это — месяц уже удался.</b></div>
+<button class="exbtn" data-ex="ex_focus">примеры ✦</button>
+<textarea data-f="gm_focus"></textarea>
+</div>
+<div class="card">
+<h3>Замыкание цикла</h3>
+<p>Состояние — в дневнике (пункт «Что сегодня приблизит меня к точке Б»). Действия — в месячных целях. Так замыкается цикл методологии: <b>состояние → действие → результат</b>.</p>
+<p class="note">Полезный приём: выписывайте в ежедневник списком всё, что запланировали на месяц — километры, деньги, тренировки, ключевые действия. И отмечайте, что сделала за день.</p>
+</div>
+<button class="savebar">Сохранить ✦</button>
+</div>
+
+<div id="g-bonus" style="display:none">
+<div class="bn-lead">
+<div class="bn-title">УСИЛЕНИЕ ЦЕЛЕЙ</div>
+<div class="bn-dia">✦</div>
+<div class="bn-sub">ДЕНЕЖНАЯ ХОДЬБА</div>
+</div>
+<div class="card">
+<p>В работе с деньгами в эту методологию вводится новая концепция — денежная ходьба. Она основана на простом и при этом очень мощном принципе: ходьба является безопасным, доступным и трансформирующим действием, которое можно связать с денежным намерением.</p>
+</div>
+<div class="card">
+<p>Ходьба — безопасное, доступное и трансформирующее действие, которое можно связать с денежным намерением.</p>
+<p><b>Как это работает:</b></p>
+<ul class="clean">
+<li>Определите, <b>сколько денег</b> вы хотите заработать за год</li>
+<li>Определите, <b>сколько километров</b> вы готовы проходить ежедневно</li>
+<li>Поставьте цель: «Пройду __ километров за год и заработаю __ денег»</li>
+</ul>
+</div>
+<div class="card">
+<h3>Ваша формула</h3>
+<label class="fld">Километров в день</label>
+<input type="text" id="inp-km" placeholder="Например, 2">
+<label class="fld">Сумма дохода за год</label>
+<input type="text" id="inp-sum" placeholder="Например, 1 200 000">
+<div class="calc" id="bn-calc">Пройду __ км за год и заработаю __</div>
+<p class="note" style="margin-top:10px">Скопируйте формулу и поставьте её в годовые цели — в сферу «Я», «Творчество» или «Деньги», куда откликается. Километры — обязательный пункт ваших целей, даже если вы не участвуете в марафоне.</p>
+<button class="exbtn" data-ex="ex_money">примеры ✦</button>
+</div>
+<div class="card">
+<h3>Как поставить денежную цель</h3>
+<p><b>Первый способ — по отклику:</b> просто выбираете сумму, которую действительно хотите заработать.</p>
+<p><b>Второй — через планирование:</b> расписываете, на что нужны деньги в течение года, проживая этот год в воображении, — и из этого выводите итоговую сумму.</p>
+</div>
+<div class="banner">Одним из пунктов в ваших целях <b>ДОЛЖНО</b> быть количество километров, которые вы пройдете за год, даже если вы не участвуете в марафоне денежной ходьбы.<br><i>Прохождение км можно поставить в сферу «Я», сферу «Творчество» или в сферу «Деньги» — туда, куда откликается.</i></div>
+<div class="card">
+<h3>Деньги приходят только на расходы</h3>
+<p>Берём сумму, которую хотим заработать за год, и расписываем, зачем нам эти деньги.</p>
+<p class="note">Учитывайте, что доход будет расти в течение года: если в январе тратите на себя одну сумму, то в марте можете уже больше. Представьте, пофантазируйте.</p>
+<p class="q">Заработать деньги несложно — сложнее представить, зачем их потратить.</p>
+<button class="exbtn" data-ex="ex_spend">примеры ✦</button>
+<div id="bn-rows"></div>
+<button type="button" class="exbtn" id="bn-addrow">+ добавить строку</button>
+<div class="calc" id="bn-total" style="margin-top:12px">Итого: 0 ₽</div>
+</div>
+</div>
+
+</section>
+
+<!-- ============ АРХИВ ============ -->
+<section id="tab-archive" style="display:none">
+
+<div class="card">
+<h3>Архив</h3>
+<p class="note" id="archempty">Здесь соберётся история ваших дней — каждая запись сохраняется на вашем устройстве.</p>
+</div>
+<div id="archlist"></div>
+</section>
+<!-- ============ ВИТРИНА ============ -->
+<section id="tab-shop" style="display:none">
+<div class="shopcard">
+<div class="shop-title">Мой дневник</div>
+<div class="shop-dia">✦ ✦ ✦</div>
+<p class="lead">Ежедневная практика самопрограммирования</p>
+<p style="text-align:left">Дневник, который работает и с состоянием, и с действиями: точка Б, годовые и месячные цели, денежная ходьба — всё в одном месте.</p>
+<ul class="clean" style="text-align:left">
+<li>✦ «Сегодня» — 8 блоков ежедневной практики</li>
+<li>✦ «Точка Б» — идеальный день и баланс шести сфер</li>
+<li>✦ «Цели» — год по всем сферам с примерами и подсказками</li>
+<li>✦ «Месяц» — финансы, шаги, главный фокус</li>
+<li>✦ «Бонус ✦» — денежная ходьба с калькулятором</li>
+<li>✦ «Архив» — весь твой путь по датам</li>
+</ul>
+<p class="note">Подписка на 12 месяцев. Оплата — на защищённой странице Lava.top, доступ открывается после подтверждения.</p>
+</div>
+<button class="btn" id="btn-pay">Оплатить доступ ✦</button>
+<button class="btn gold" id="btn-gift">Купить в подарок ✦</button>
+<button class="btn gold" id="btn-donate">Благодарность Анне ♥</button>
+<button class="btn gold" id="btn-channel">Наш канал ✦</button>
+<p class="note" style="text-align:center; margin-top:12px">Оферта и политика конфиденциальности — по ссылкам в описании канала.</p>
+<button class="btn small gold" id="btn-ipaid" style="width:100%">Я оплатил(а) ✦</button>
+</section>
+</div>
+
+<div class="toast" id="toast"></div>
+<nav>
+<div class="navrow">
+<button class="navitem" data-tab="about"><span class="dia">✦</span>О дневнике</button>
+<button class="navitem" data-tab="today"><span class="dia">✦</span>Сегодня</button>
+<button class="navitem" data-tab="pb"><span class="dia">✦</span>Точка Б</button>
+<button class="navitem" data-tab="goals"><span class="dia">✦</span>Цели</button>
+<button class="navitem" data-tab="archive"><span class="dia">✦</span>Архив</button>
+</div>
+</nav>
+
+<div class="overlay" id="overlay"></div>
+<div class="sheet" id="sheet">
+<button class="close" id="sheetclose">✕</button>
+<h4 id="sheettitle"></h4>
+<div id="sheetbody"></div>
 </div>
 
 <script>
-  const tg = window.Telegram.WebApp;
-  tg.ready();
+(function(){
+var S = window.localStorage;
+function get(k,d){ var v=S.getItem(k); return v===null?(d||''):v; }
+function set(k,v){ S.setItem(k,v); }
+var today = new Date();
+var dateStr = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+var days = {};
+try{ days = JSON.parse(get('dn_days','{}'))||{}; }catch(e){}
+if(!days[dateStr]) days[dateStr] = {};
+function saveDays(){ set('dn_days', JSON.stringify(days)); }
 
-  // --- Переключение вкладок ---
-  document.querySelectorAll('[data-tab]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const tabName = btn.dataset.tab;
-      document.querySelectorAll('section').forEach(sec => sec.style.display = 'none');
-      document.querySelectorAll('.navitem').forEach(b => b.classList.remove('on'));
-      document.querySelector(`#tab-\${tabName}`).style.display = 'block';
-      btn.classList.add('on');
-      updatePageTitle(tabName);
-    });
-  });
+var toastEl = document.getElementById('toast'), toastTimer;
+function toast(msg){
+toastEl.textContent = msg; toastEl.classList.add('show');
+clearTimeout(toastTimer); toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
+}
 
-  function updatePageTitle(tab) {
-    const titles = {
-      about: 'О Дневнике',
-      today: 'Сегодня',
-      pb: 'Точка Б',
-      goals: 'Цели',
-      archive: 'Архив'
-    };
-    document.getElementById('pagetitle').textContent = titles[tab] || 'Мой дневник';
-  }
+// дата
+document.getElementById('dateline').textContent =
+today.toLocaleDateString('ru-RU',{weekday:'long', day:'numeric', month:'long'});
 
-  // --- Колёса времени (scroll-snap) ---
-  function initWheels() {
-    const wheels = document.querySelectorAll('.wheel');
-    wheels.forEach(wheel => {
-      wheel.addEventListener('scroll', () => {
-        const items = wheel.querySelectorAll('.wh');
-        let closest = null;
-        let closestDist = Infinity;
-        items.forEach(item => {
-          const dist = Math.abs(item.offsetTop - wheel.offsetTop - wheel.clientHeight / 2 + item.clientHeight / 2);
-          if (dist < closestDist) {
-            closestDist = dist;
-            closest = item;
-          }
-        });
-        if (closest) {
-          items.forEach(i => i.classList.remove('on'));
-          closest.classList.add('on');
-        }
-      });
-    });
-  }
-  initWheels();
+// имя
+var nameInp = document.getElementById('inp-name');
+nameInp.value = get('dn_name','');
+var tg = window.Telegram && window.Telegram.WebApp;
+// ---- доступ и витрина ----
+var PAY_URL = 'https://app.lava.top/products/0db3efbc-1d8d-43b6-b27b-0ff661a5db4b';
+var DONATE_URL = 'https://lava.top/ССЫЛКА-ДОНАТА'; // ← донат-ссылка из Лаватоп (где 460 ₽)
+var CHANNEL_URL = 'https://t.me/ник_твоего_канала'; // ← ник канала без собаки
+var PAID = []; // ID оплативших: PAID = [123456789]
+var myId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : 0;
+var hasAccess = PAID.indexOf(myId) !== -1;
+if(!tg || !tg.initData) hasAccess = true;
+if(tg){ try{ tg.expand(); }catch(e){} if(tg.initDataUnsafe && tg.initDataUnsafe.user && !nameInp.value){ nameInp.value = tg.initDataUnsafe.user.first_name || ''; } }
+nameInp.addEventListener('input', function(){ set('dn_name', nameInp.value); });
+function greeting(){
+var h = new Date().getHours();
+return (h<6?'Доброй ночи':(h<12?'Доброе утро':(h<18?'Добрый день':'Добрый вечер')))+', '+(get('dn_name')||'дорогая')+'!';
+}
 
-  // --- Счётчик символов ---
-  document.querySelectorAll('[data-count]').forEach(el => {
-    const textarea = el.parentElement.querySelector('textarea');
-    const count = el.dataset.count;
-    textarea.addEventListener('input', () => {
-      const val = textarea.value.length;
-      el.textContent = `\${val} / 16`;
-    });
-  });
+// ---- сворачиваемый блок «Фокус» ----
+var fold = document.getElementById('focusfold');
+fold.querySelector('.foldhead').addEventListener('click', function(){ fold.classList.toggle('open'); });
 
-  // --- Динамические строки (lines) ---
-  function initLines(listName) {
-    const container = document.querySelector(`[data-list="\${listName}"]`);
-    const addBtn = document.querySelector(`[data-add="\${listName}"]`);
-    const exBtn = document.querySelector(`[data-ex="ex_\${listName.replace(/^t_/,'')}"]`);
+// ---- примеры ----
+var EX = {
+ex_state: {t:'Состояние, которое приблизит к точке Б', h:'<ul class="clean"><li>Я есть спокойная и умиротворённая</li><li>Я есть женственная и сексуальная</li><li>Я есть благодарная</li><li>Я есть заботливая и любящая</li><li>Я есть лёгкая</li><li>Я есть доверие и позволение</li><li>Я есть ответственная и дисциплинированная</li><li>Я есть игривая и радостная</li><li>Я есть наслаждающаяся и благодарная</li><li>Я есть спортивная и активная</li></ul>'},
+ex_nonexist: {t:'За то, чего ещё нет', h:'<ul class="clean"><li>Благодарю за мою свободную жизнь, где я сама выбираю свой график</li><li>Благодарю за стабильный доход, который приходит легко</li><li>Благодарю за отношения, где меня любят и слышат</li><li>Благодарю за моё спокойное, сильное состояние каждый день</li></ul><p class="note">Пишите как уже свершившийся факт — так работает самопрограммирование.</p>'},
+ex_year: {t:'Годовые цели: примеры', h:'<p class="note" style="margin-bottom:8px"><b>Так стоит писать:</b></p><ul class="clean"><li class="yes">✓ Сходила на 30 занятий по теннису</li><li class="yes">✓ Выполнила 100 тренировок по спорту за год</li><li class="yes">✓ Опубликовала 100 новых видео на YouTube</li><li class="yes">✓ Каждый день делаю разминку и принимаю контрастный душ</li><li class="yes">✓ Закончила курсы флориста и устроилась на работу</li></ul><p class="note" style="margin:10px 0 8px"><b>Так писать не стоит:</b></p><ul class="clean"><li class="no">✕ «Заниматься спортом» — желаемый результат не оцифрован</li><li class="no">✕ «Ходить на занятия» — сколько раз и куда?</li><li class="no">✕ «Выучить китайский» — какого уровня хочется достичь?</li></ul>'},
+ex_fin: {t:'Финансы месяца: примеры', h:'<p class="note" style="margin-bottom:8px"><b>Распределение доходов по процентам:</b></p><ul class="clean"><li class="yes">✓ 30% на жизнь + 30% на обязательства + 30% на хотелки + 10% на большую мечту / инвестиции</li><li class="yes">✓ 25% / 25% / 25% / 25% — выбирайте по желанию</li></ul><p class="note" style="margin:10px 0 8px"><b>Почему это работает:</b></p><p>Вселенная не считывает сами деньги — она считывает наши желания и состояния при взаимодействии с ними. Планируем доходы через расходы.</p>'},
+ex_step: {t:'Шаги месяца: примеры', h:'<ul class="clean"><li class="yes">✓ Сделала 8 тренировок в этом месяце</li><li class="yes">✓ Записалась на курс до 5-го числа и прошла первый модуль</li><li class="yes">✓ Организовала 2 встречи с подругами</li><li class="yes">✓ Запустила и провела вебинар для 20 участниц</li></ul><p class="note">Формула шага: конкретное действие + цифра + срок внутри месяца.</p>'},
+ex_focus: {t:'Главный фокус месяца: примеры', h:'<ul class="clean"><li class="yes">✓ Получить первых трёх клиенток</li><li class="yes">✓ Сдать экзамен по английскому</li><li class="yes">✓ Запустить марафон денежной ходьбы</li><li class="yes">✓ Переехать — найти и забронировать квартиру</li></ul><p class="note">Если делаете только это — месяц уже удался. Выбирайте то, что даст наибольший результат.</p>'},
+ex_money: {t:'Денежная ходьба: примеры', h:'<p class="note" style="margin-bottom:8px"><b>Готовые формулы:</b></p><ul class="clean"><li class="yes">✓ Пройду 730 км за год и заработаю 1 200 000 ₽</li><li class="yes">✓ Пройду 1 460 км за год и заработаю 3 000 000 ₽</li></ul><p class="note" style="margin:10px 0 8px"><b>Как считаются километры:</b></p><p>2 км в день × 365 дней = 730 км за год. 4 км в день = 1 460 км. Выбирайте цифру по отклику — сколько времени и энергии вы реально готовы уделять ходьбе.</p>'},
+ex_spend: {t:'Деньги приходят только на расходы: пример', h:'<p><b>У меня есть 11 750 000 рублей в этом году на:</b></p><ul class="clean"><li class="yes">✓ Аренда квартиры — 800 000 рублей</li><li class="yes">✓ Кредиты — 400 000 рублей</li><li class="yes">✓ Бытовые расходы, еда — 400 000 рублей</li><li class="yes">✓ Мелкие хотелки — 250 000 рублей</li><li class="yes">✓ Крупные покупки себе — 2 500 000 рублей</li><li class="yes">✓ Красота, здоровье (массаж, spa, косметолог, зубы) — 300 000 рублей</li><li class="yes">✓ Запись контента — 200 000 рублей</li><li class="yes">✓ Путешествия — 1 500 000 рублей</li><li class="yes">✓ Курсы, тренинги, подписки — 400 000 рублей</li><li class="yes">✓ Первый взнос на квартиру — 5 000 000 рублей</li></ul><p class="calc">Итого: 11 750 000 ₽</p>'},
+ex_pb_hint: {t:'Идеальный день: подсказка', h:'<ul class="clean"><li>во сколько открываешь глаза;</li><li>что ты видишь вокруг себя;</li><li>как себя чувствуешь;</li><li>кого видишь рядом;</li><li>какое у тебя состояние;</li><li>как проходит твой день;</li><li>чем ты занимаешься, когда у тебя всё получилось;</li><li>какие любимые занятия;</li><li>как изменилась твоя жизнь деньгами</li></ul><p class="note">❗ Больше описывай ощущения, какое твоё состояние, подключая чувства, эмоции — даже запахи и тактильные ощущения.</p><p class="note">Пиши, как будто рассказываешь о своей жизни подруге или другу, с которым давно не виделись.</p><p class="note">В этом пункте мы разрешаем себе мечтать и делаем особый акцент на своё состояние, чувства, эмоции и ощущения.</p>'},
+ex_pb_example: {t:'Пример идеального дня', h:'<p>Я просыпаюсь около 6–7 утра, легко и без будильника.</p><p>Моё состояние и мысли — в благодарности за то, что я проснулась, я жива, я здорова. Я благодарна за то, что моя жизнь похожа на рай.</p><p>Я с наслаждением ощущаю каждую клеточку своего тела и наполняю его любовью и энергией.</p><p>Я благодарю за мой новый, идеальный день, полный чудес.</p><p>Я встаю, легко разминаюсь, иду умываться в душ. Делаю завтрак, наслаждаюсь приготовлением и вкусом любимой еды. Заполняю дневник самопрограммирования.</p><p>Проглядываю сообщения, благодарю за поступления денег. Изучив задачи на день, иду на прогулку.</p><p>В моей реальности не возникает конфликтов и соперничества, потому что каждый счастлив в своей роли. Мои коллеги (моя команда) решают все вопросы мирно и по любви.</p><p>Я нахожусь в полном доверии и спокойствии, я наслаждаюсь творческой энергией и провожу новые идеи в мир.</p><p>Я выгляжу очень стильно и ухоженно. У меня чистая, гладкая, подтянутая кожа. У меня здоровое тело. Я ношу стильную, качественную, удобную одежду и обувь.</p><p>Моё тело получает сполна любви и заботы. Я всегда с красивым загаром и напитана витамином Д в путешествиях.</p><p>Я заканчиваю свой день в состоянии спокойствия и умиротворения. Моё сердце наполнено любовью и счастьем.</p><p>Я ложусь спать в 22:00 и с благодарностью быстро засыпаю. Мои сны наполнены счастьем и любовью, которые ещё больше наполняют и вдохновляют меня.</p>'},
+ex_pb_self: {t:'Пример желаний и достижений в сфере «Я»', h:'<ul class="clean"><li class="yes">✓ Я вешу 58–60 кг</li><li class="yes">✓ Моя кожа чистая, гладкая и бархатистая</li><li class="yes">✓ Я 2 раза в месяц посещаю косметолога и Spa-центр</li><li class="yes">✓ Я практикую голодные дни 2 раза в неделю</li><li class="yes">✓ Я прохожу ежедневно 12 км в день</li><li class="yes">✓ 2 раза в год я делаю чек-ап всего организма и вижу идеальные результаты анализов</li><li class="yes">✓ Каждую неделю в моей квартире обновляется букет моих любимых цветов</li></ul>'},
+ex_pb_gen: {t:'Примеры желаний и достижений для сфер', h:'<p class="note">В этих сферах может быть всё, что тебе хочется</p><ul class="clean"><li class="yes">✓ Вышла замуж</li><li class="yes">✓ Получила в подарок машину</li><li class="yes">✓ Мои ролики набирают миллионные охваты</li><li class="yes">✓ Заработала 10 000 000 рублей</li><li class="yes">✓ Посетила светские мероприятия</li><li class="yes">✓ Мои друзья — актёры и звёзды шоу-бизнеса</li><li class="yes">✓ Открыла свой бизнес</li><li class="yes">✓ Получила новую профессию</li><li class="yes">✓ Занялась теннисом</li><li class="yes">✓ Начала изучать испанский</li><li class="yes">✓ Я живу в своей квартире</li><li class="yes">✓ Написала и выпустила песню</li></ul>'},
+ex_gy_from: {t:'Откуда берутся годовые цели', h:'<p>Во вкладке «Точка Б» они у нас уже есть:</p><ul class="clean"><li>✨ Описание нашего идеального дня — какой будет наша жизнь через год</li><li>✨ Баланс всех сфер — наши прописанные желания и достижения</li></ul><p>А цели — это конкретные <b>действия</b>, которые приближают нас к идеальному дню и точке Б.</p><p class="note">Пример: если в Точке Б вы видите себя со стабильным высоким доходом, в отношениях и с ощущением внутренней опоры, то годовые цели — это список тех шагов, которые приведут вас к этому состоянию.</p>'},
+ex_gy_s0: {t:'Сфера «Я»: примеры годовых целей', h:'<ul class="clean"><li class="yes">✓ Не курила сигареты и электронки 365 дней</li><li class="yes">✓ Каждый день делаю разминку и принимаю контрастный душ</li><li class="yes">✓ Прошла курсы флориста и получила сертификат</li><li class="yes">✓ Сходила на 20 сеансов массажа</li><li class="yes">✓ 1 раз в 3 месяца прохожу курс КСТ</li></ul>'},
+ex_gy_s1: {t:'Сфера «Отношения»: примеры', h:'<ul class="clean"><li class="yes">✓ Прошла терапию с психологом — 25 консультаций</li><li class="yes">✓ Провожу с мужем 1 день в неделю вдвоём</li><li class="yes">✓ Прошла курс эротического массажа и получила сертификат</li></ul>'},
+ex_gy_s2: {t:'Сфера «Родители / Дети»: примеры', h:'<ul class="clean"><li class="yes">✓ 1 день раз в 2 недели провожу с дочкой (боулинг, цветы, картинг)</li><li class="yes">✓ 3–4 раза в неделю созваниваюсь с мамой</li><li class="yes">✓ Путешествую с мужем 1 раз в год вдвоём</li><li class="yes">✓ Путешествую всей семьёй 2 раза в год</li><li class="yes">✓ Устраиваю семейный ужин 1 раз в месяц</li></ul>'},
+ex_gy_s3: {t:'Сфера «Деньги»: примеры', h:'<ul class="clean"><li class="yes">✓ Создала 5 новых тренингов/курсов</li><li class="yes">✓ Заработала 10 000 000 рублей за год</li><li class="yes">✓ Создала дополнительный пассивный доход</li><li class="yes">✓ Провела 35 консультаций</li></ul>'},
+ex_gy_s4: {t:'Сфера «Окружение»: примеры', h:'<ul class="clean"><li class="yes">✓ Написала, записала и выпустила 3 песни и 5 медитаций</li><li class="yes">✓ Организовала женский офлайн-клуб в Питере</li><li class="yes">✓ Съездила в Париж в сентябре</li><li class="yes">✓ Сыграла в спектакле</li></ul>'},
+ex_gy_s5: {t:'Сфера «Творчество»: примеры', h:'<ul class="clean"><li class="yes">✓ Закончила 4 семестра в институте психологии</li><li class="yes">✓ Написала и презентовала книгу</li><li class="yes">✓ Прохожу 52 км 2 раза в месяц</li></ul>'},
+ex_gr_day: {t:'Пример благодарностей за прошедший день', h:'<ul class="clean"><li>Благодарю за то, что проснулась в спокойствии и без спешки</li><li>Благодарю за вкусную еду и напитки</li><li>Благодарю за пришедшие деньги на мои счета</li><li>Благодарю за весёлое время с семьёй</li><li>Благодарю за время для себя и свои мысли</li></ul>'},
+ex_gr_future: {t:'Пример благодарностей за то, чего пока ещё нет', h:'<ul class="clean"><li>Благодарю, что езжу на красивом автомобиле</li><li>Благодарю за мою уютную квартиру</li><li>Благодарю за классные свидания с приятными мужчинами</li><li>Благодарю за мою красивую фигуру и здоровое тело</li><li>Благодарю за поездку в Париж в сентябре</li></ul>'},
+ex_hello: {t:'Пример привета из будущего и благодарности себе', h:'<ul class="clean"><li>Благодарю тебя, теперь я живу в своей квартире, именно с таким ремонтом, как ты мечтала, именно с таким видом из окна, как тебе хотелось!</li><li>Представляешь, каждое утро я теперь делаю зарядку в просторной комнате, под музыку, которую я люблю.</li><li>Я просыпаюсь в то время, когда мне хочется, и ложусь в то время, когда мне хочется.</li><li>Спасибо тебе большое ❤</li><li>Если бы не ты, ничего бы этого не было.</li><li>Я так благодарна тебе, что ты верила в себя и не опустила руки, и шла до последнего!!!</li></ul>'},
+ex_help: {t:'Что поможет сегодня быть в состоянии точки Б', h:'<p class="note" style="margin-bottom:8px"><b>Что мне поможет сегодня быть в состоянии точки Б:</b></p><ul class="clean"><li>Медитация</li><li>Ходьба</li><li>Контраст</li></ul><p class="note">1 пункт или несколько — по желанию, как чувствуете))</p><p class="note" style="margin:10px 0 8px"><b>Где я могу получить такие же эмоции, как у моей точки Б:</b></p><ul class="clean"><li>Напишу новую песню / медитацию</li><li>Схожу в Spa / на массаж</li><li>Схожу на шопинг / в волонтёрский центр</li></ul><p class="note">1 пункт или несколько — по желанию, как чувствуете))</p>'},
+ex_limit: {t:'Новый сценарий: пример', h:'<p>«Я не верю, что у меня получится, деньги тяжело зарабатываются, я не доверяю Богу!» — и я даю этому место и выбираю по-другому.</p><p>Я создаю новый сценарий и выбираю по-новому: что сегодня я доверяю Богу и себе, я верю в себя и свой успех, потому что я принимаю себя, я выбираю себя! Я люблю себя, и сегодня я выбираю сделать лёгкую продажу своих услуг, потому что я этого достойна!</p><p class="q">Это есть, и этому быть во Вселенной! ❤</p>'},
+ex_actions: {t:'Пример действий, которые приблизят меня к моей точке Б', h:'<ul class="clean"><li>Выложить ролик в соцсеть</li><li>Составить и разместить на hh новое резюме</li><li>Найти и записаться на новые курсы</li><li>Обсудить с начальником повышение зп</li><li>Сходить на просмотр потенциальной квартиры</li><li>Составить список салонов красоты в моём городе</li><li>Выделить себе 1 час и набросать текст будущей песни</li><li>Составить план моего нового тренинга</li><li>Пройти 12 км, несмотря на погоду</li><li>Не покупать сладости и выпечку</li></ul>'},
+ex_universe: {t:'Примеры вопросов ко Вселенной', h:'<ul class="clean"><li>Вселенная, а как это, когда деньги приходят неожиданно и из неожиданных источников?</li><li>Вселенная, как это любить себя и видеть отражение этого в мире?</li><li>Вселенная, как это отпустить прошлое и жить настоящим?</li><li>Вселенная, как это получать материальные результаты в жизни, просто за то, что я выбираю себя и свой душевный комфорт?</li><li>Вселенная, как это, когда люди сами просят продать им мои услуги?</li><li>Вселенная, как это притягивать деньги?</li><li>Вселенная, как это выстраивать качественные взаимоотношения с людьми?</li><li>Вселенная, как это, когда я разрешаю себе получать большие суммы денег?</li><li>Вселенная, как это быть известной и популярной?</li><li>Вселенная, как это быть любящей женой заботливого мужа?</li><li>Вселенная, как это быть в благодарности 24/7?</li><li>Вселенная, как это, когда люди отдают мне деньги взамен на мою ценность?</li><li>Вселенная, как это делать результаты через многомерность?</li><li>Вселенная, какой мне важно быть, чтобы мои ученики слышали меня и делали финансовый результат в своей жизни?</li><li>Вселенная, направь меня на тот путь, где я реализована и счастлива!</li><li>Вселенная, какой мне важно быть, чтобы мои коллеги видели во мне профессионала, а руководство решило повысить меня в должности и мою зарплату?</li><li>Вселенная, как это разрешить себе не только брать, но и отдавать?</li></ul>'},
+};
+var overlay = document.getElementById('overlay'), sheet = document.getElementById('sheet');
+function openSheet(id){
+var e = EX[id]; if(!e) return;
+document.getElementById('sheettitle').textContent = e.t;
+document.getElementById('sheetbody').innerHTML = e.h;
+overlay.classList.add('show'); sheet.classList.add('show');
+}
+function closeSheet(){ overlay.classList.remove('show'); sheet.classList.remove('show'); }
+document.getElementById('sheetclose').addEventListener('click', closeSheet);
+overlay.addEventListener('click', closeSheet);
+document.body.addEventListener('click', function(ev){
+var b = ev.target.closest && ev.target.closest('[data-ex]');
+if(b) openSheet(b.getAttribute('data-ex'));
+});
 
-    function addRow() {
-      const row = document.createElement('div');
-      row.className = 'linerow';
-      row.innerHTML = `
-        <input type="text" placeholder="Введите пункт">
-        <button class="linedel" type="button">&times;</button>
-      `;
-      container.appendChild(row);
-      row.querySelector('.linedel').addEventListener('click', () => row.remove());
-    }
+// ---- вкладки ----
+var navs = document.querySelectorAll('.navitem');
+var tabs = {about:'tab-about', today:'tab-today', pb:'tab-pb', goals:'tab-goals', archive:'tab-archive', shop:'tab-shop'};
+var pageTitles = {about:'О Дневнике', today:'Ежедневная практика', pb:'Точка Б', goals:'Цели', archive:'Архив'};
+function switchTab(name){
+flushPending(false);
+if(!hasAccess && name!=='about' && name!=='shop') name = 'shop';
+Object.keys(tabs).forEach(function(k){
+document.getElementById(tabs[k]).style.display = (k===name?'':'none');
+});
+navs.forEach(function(n){ n.classList.toggle('on', n.getAttribute('data-tab')===name); });
+var pt = document.getElementById('pagetitle');
+if(pt && pageTitles[name]) pt.textContent = pageTitles[name];
+window.scrollTo(0,0);
+if(name==='archive') renderArchive();
+if(name==='goals') refreshHints();
+}
+navs.forEach(function(n){ n.addEventListener('click', function(){ switchTab(n.getAttribute('data-tab')); }); });
 
-    if (addBtn) addBtn.addEventListener('click', addRow);
-    if (exBtn) exBtn.addEventListener('click', () => {
-      addRow(); addRow(); addRow();
-      showToast('Добавлено 3 примера');
-    });
+// под-вкладки целей
+var subnavs = document.querySelectorAll('[data-g]');
+var gmap = {year:'g-year', month:'g-month', bonus:'g-bonus'};
+subnavs.forEach(function(p){
+p.addEventListener('click', function(){
+flushPending(false);
+subnavs.forEach(function(x){ x.classList.toggle('on', x===p); });
+Object.keys(gmap).forEach(function(k){ document.getElementById(gmap[k]).style.display = (k===p.getAttribute('data-g')?'':'none'); });
+refreshHints();
+});
+});
 
-    // Добавить 1 строку по умолчанию
-    addRow();
-  }
+// ---- поля и автосохранение ----
+var toastT2;
+function fields(){
+return document.querySelectorAll('[data-f]');
+}
+function loadAll(){
+fields().forEach(function(el){
+var key = el.getAttribute('data-f');
+el.value = (days[dateStr] && key.indexOf('t_')===0) ? (days[dateStr][key]||'') : get('dn_'+key,'');
+});
+document.getElementById('inp-month').value = get('dn_gm_month', today.toLocaleDateString('ru-RU',{month:'long', year:'numeric'}));
+document.getElementById('inp-km').value = get('dn_bn_km','');
+document.getElementById('inp-sum').value = get('dn_bn_sum','');
+}
+var pending = {};
+var savebars = Array.prototype.slice.call(document.querySelectorAll('.savebar'));
+function persistField(el){
+var key = el.getAttribute('data-f');
+var v = el.value;
+if(key.indexOf('t_')===0){ days[dateStr][key] = v; }
+pending[key] = el;
+if(key.indexOf('pb_s')===0 || key.indexOf('gy_s')===0) updatePbCounts();
+savebars.forEach(function(b){ b.classList.add('show'); });
+}
+fields().forEach(function(el){
+el.addEventListener('input', function(){ persistField(el); });
+});
+document.getElementById('inp-month').addEventListener('input', function(){ set('dn_gm_month', this.value); });
+function flushPending(showToast){
+Object.keys(pending).forEach(function(k){
+var el = pending[k], key = el.getAttribute('data-f');
+if(key.indexOf('t_')!==0) set('dn_'+key, el.value);
+});
+pending = {};
+saveDays();
+savebars.forEach(function(b){ b.classList.remove('show'); });
+if(showToast) toast('Сохранено ✓');
+}
+savebars.forEach(function(b){ b.addEventListener('click', function(){ flushPending(true); }); });
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') flushPending(false); });
+window.addEventListener('pagehide', function(){ flushPending(false); });
 
-  document.querySelectorAll('[data-list]').forEach(el => {
-    initLines(el.dataset.list);
-  });
+// годовые подсказки в месяце
+function refreshHints(){
+document.querySelectorAll('[data-gy]').forEach(function(h){
+var i = h.getAttribute('data-gy');
+var val = get('dn_gy_s'+i,'');
+var first = val.split('\n').map(function(s){return s.trim();}).filter(function(s){return s;})[0] || '';
+h.textContent = first ? 'Годовая цель: '+first : 'Годовая цель в этой сфере ещё не написана — загляните во вкладку «Год».';
+});
+}
+// счётчики желаний (Точка Б)
+function updatePbCounts(){
+document.querySelectorAll('.pbcount').forEach(function(c){
+var el = document.querySelector('[data-f="'+c.getAttribute('data-count')+'"]');
+if(!el) return;
+var n = el.value.split('\n').filter(function(s){ return s.trim(); }).length;
+c.textContent = n + ' / 16';
+});
+}
+// ---- построчные блоки «Сегодня» ----
+var LKEYS = ['t_gr','t_future','t_hello','t_state','t_help','t_limit','t_new','t_step','t_ask'];
+var lineData = {};
+LKEYS.forEach(function(k){
+var v = (days[dateStr][k]||'').split('\n');
+lineData[k] = v.length ? v : [''];
+});
+function lineWrap(k){ return document.querySelector('[data-list="'+k+'"]'); }
+function lineRender(k){
+var wrap = lineWrap(k); if(!wrap) return;
+wrap.innerHTML = lineData[k].map(function(v,i){
+return '<div class="linerow">'
++'<input type="text" class="linein" data-k="'+k+'" data-i="'+i+'" value="'+String(v).replace(/"/g,'&quot;')+'">'
++(lineData[k].length>1 ? '<button type="button" class="linedel" data-k="'+k+'" data-i="'+i+'">✕</button>' : '')
++'</div>';
+}).join('');
+}
+function lineSave(k){ days[dateStr][k] = lineData[k].join('\n'); saveDays(); }
+LKEYS.forEach(function(k){ lineRender(k); });
+document.addEventListener('input', function(ev){
+var el = ev.target;
+if(el.classList && el.classList.contains('linein')){
+lineData[el.getAttribute('data-k')][+el.getAttribute('data-i')] = el.value;
+lineSave(el.getAttribute('data-k'));
+}
+});
+document.addEventListener('click', function(ev){
+var d = ev.target.closest && ev.target.closest('.linedel');
+if(d){
+var k = d.getAttribute('data-k');
+lineData[k].splice(+d.getAttribute('data-i'),1);
+if(!lineData[k].length) lineData[k] = [''];
+lineRender(k); lineSave(k);
+return;
+}
+var a = ev.target.closest && ev.target.closest('.lineadd');
+if(a){
+var k2 = a.getAttribute('data-add');
+lineData[k2].push('');
+lineRender(k2); lineSave(k2);
+var ins = lineWrap(k2).querySelectorAll('.linein');
+if(ins.length) ins[ins.length-1].focus();
+}
+});
+// старт с 1-го числа
+var isFirst = today.getDate()===1;
+var startbanner = document.getElementById('startbanner');
+startbanner.innerHTML = isFirst
+? '<b>Сегодня 1-е число — официальный старт месяца!</b> Идеальный день, чтобы поставить годовые цели и начать движение.'
+: 'Официальный старт — <b>1-е число месяца</b>: с него начинается год ваших целей в этой методологии, поэтому начинать можно с любого месяца, но именно с 1-го числа. А черновик целей смело заполняйте уже сейчас — всё сохранится.';
 
-  // --- Модальное окно (sheet) ---
-  const overlay = document.getElementById('overlay');
-  const sheet = document.getElementById('sheet');
-  const sheetContent = document.getElementById('sheet-content');
+// денежная формула
+function updCalc(){
+var km = parseFloat(String(document.getElementById('inp-km').value).replace(',','.'))||0;
+var sum = document.getElementById('inp-sum').value.trim();
+var kmY = Math.round(km*365);
+document.getElementById('bn-calc').textContent = kmY>0
+? 'Пройду '+kmY+' км за год и заработаю '+(sum||'__')
+: 'Пройду __ км за год и заработаю __';
+set('dn_bn_km', document.getElementById('inp-km').value);
+set('dn_bn_sum', sum);
+}
+document.getElementById('inp-km').addEventListener('input', updCalc);
+document.getElementById('inp-sum').addEventListener('input', updCalc);
 
-  document.querySelectorAll('[data-ex]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const key = btn.dataset.ex;
-      const examples = {
-        ex_gr_day: ['За вкусный завтрак', 'За тёплый разговор', 'За солнечный день', 'За возможность учиться', 'За здоровье близких'],
-        ex_gr_future: ['За то, что мой проект уже реализован', 'За то, что я живу в своём доме', 'За то, что у меня есть любимая работа'],
-        ex_hello: ['Спасибо себе за то, что я не сдалась', 'Спасибо за смелость пробовать новое', 'Спасибо за доверие к себе'],
-        ex_state: ['Спокойствие', 'Уверенность', 'Лёгкость', 'Вдохновение', 'Принятие'],
-        ex_help: ['10 минут медитации', 'Прогулка в парке', 'Разговор с подругой', 'Тёплый душ и уют'],
-        ex_limit: ['Я не достойна', 'Деньги — это сложно', 'У меня не получится'],
-        ex_new: ['Я выбираю верить в себя', 'Я достойна всего самого лучшего', 'Я создаю свою реальность'],
-        ex_actions: ['Позвонить клиенту', 'Написать пост', 'Записаться на курс', 'Сделать 30 приседаний'],
-        ex_universe: ['Как мне быстрее достичь цели?', 'Где найти вдохновение?', 'Что сейчас самое важное?'],
-        ex_pb_hint: ['Опишите утро, день и вечер. Включите детали: где вы, с кем, что чувствуете, что делаете. Представьте, что это уже реальность.'],
-        ex_pb_example: ['Я просыпаюсь в 7 утра в своей светлой спальне. Пью кофе на балконе, наблюдая рассвет. Чувствую спокойствие и радость. Впереди насыщенный день, полный творчества и общения с близкими...'],
-        ex_gy_from: ['Годовые цели берутся из Точки Б и сфер жизни. Если в Точке Б вы хотите дом — цель на год может быть: "Найти участок и начать проектирование".'],
-        ex_year: ['Пройти 12 сессий с психологом', 'Опубликовать 24 статьи', 'Съездить в 3 путешествия', 'Увеличить доход на 30%'],
-        ex_gy_s0: ['Пройти чек-ап у врача', 'Начать утренние растяжки 3 раза в неделю', 'Высыпаться 7–8 часов каждую ночь'],
-        ex_gy_s1: ['Устроить романтический ужин раз в месяц', 'Провести выходные за городом с партнёром', 'Научиться говорить о чувствах без обвинений'],
-        ex_gy_s2: ['Позвонить родителям раз в неделю', 'Организовать семейный праздник', 'Провести день с детьми без гаджетов'],
-        ex_gy_s3: ['Запустить новый продукт', 'Увеличить средний чек на 20%', 'Найти 2 новых клиента'],
-        ex_gy_s4: ['Присоединиться к комьюнити по интересам', 'Организовать встречу друзей', 'Выступить на локальной конференции'],
-        ex_gy_s5: ['Пройти курс по рисованию', 'Прочитать 24 книги', 'Начать вести дневник благодарности']
-      };
-      const items = examples[key] || ['Пример текста'];
-      sheetContent.innerHTML = items.map(i => `<p class="note">✦ \${i}</p>`).join('');
-      overlay.classList.add('show');
-      sheet.classList.add('show');
-    });
-  });
+// калькулятор расходов (Бонус)
+var bnRows = document.getElementById('bn-rows');
+var bnSpend = [];
+try{ bnSpend = JSON.parse(get('dn_bn_spend','[]'))||[]; }catch(e){}
+if(!bnSpend.length) bnSpend = [['','']];
+function fmtMoney(n){
+return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₽';
+}
+function bnSave(){ set('dn_bn_spend', JSON.stringify(bnSpend)); }
+function bnTotal(){
+var t = 0;
+bnSpend.forEach(function(r){
+t += parseFloat(String(r[1]).replace(/\s/g,'').replace(/₽/g,'').replace(/%/g,'').replace(',','.'))||0;
+});
+document.getElementById('bn-total').textContent = 'Итого: '+fmtMoney(t);
+}
+function bnRender(){
+bnRows.innerHTML = bnSpend.map(function(r,i){
+return '<div class="bnrow">'
++'<input type="text" class="bnr-name" placeholder="На что" value="'+String(r[0]).replace(/"/g,'&quot;')+'">'
++'<input type="text" class="bnr-sum" inputmode="numeric" placeholder="Сумма" value="'+String(r[1]).replace(/"/g,'&quot;')+'">'
++(bnSpend.length>1 ? '<button type="button" class="bnr-del" data-i="'+i+'">✕</button>' : '')
++'</div>';
+}).join('');
+bnTotal();
+}
+bnRows.addEventListener('input', function(ev){
+var row = ev.target.closest('.bnrow'); if(!row) return;
+var i = Array.prototype.indexOf.call(bnRows.children, row);
+bnSpend[i][ ev.target.classList.contains('bnr-sum') ? 1 : 0 ] = ev.target.value;
+bnSave(); bnTotal();
+});
+bnRows.addEventListener('click', function(ev){
+var d = ev.target.closest('.bnr-del'); if(!d) return;
+bnSpend.splice(+d.getAttribute('data-i'),1);
+if(!bnSpend.length) bnSpend = [['','']];
+bnSave(); bnRender();
+});
+document.getElementById('bn-addrow').addEventListener('click', function(){
+bnSpend.push(['','']); bnSave(); bnRender();
+var inputs = bnRows.querySelectorAll('.bnr-name');
+if(inputs.length) inputs[inputs.length-1].focus();
+});
+bnRender();
 
-  document.querySelector('.close').addEventListener('click', () => {
-    overlay.classList.remove('show');
-    sheet.classList.remove('show');
-  });
+// состояние дня
+document.querySelectorAll('#statepills .pill').forEach(function(p){
+var saved = get('dn_state_'+dateStr,'');
+if(saved===p.getAttribute('data-s')) p.classList.add('on');
+p.addEventListener('click', function(){
+document.querySelectorAll('#statepills .pill').forEach(function(x){ x.classList.remove('on'); });
+p.classList.add('on');
+set('dn_state_'+dateStr, p.getAttribute('data-s'));
+days[dateStr]['t_mood'] = p.getAttribute('data-s'); saveDays();
+});
+});
 
-  overlay.addEventListener('click', () => {
-    overlay.classList.remove('show');
-    sheet.classList.remove('show');
-  });
+// ---- напоминания: два колеса (часы и минуты) ----
+var remHour = get('dn_rem_hour','');
+var remMin = get('dn_rem_minute','');
+if(remHour!=='') remHour = parseInt(remHour,10);
+if(remMin==='' || isNaN(parseInt(remMin,10))) remMin = 0; else remMin = parseInt(remMin,10);
+var remNote = document.getElementById('remnote');
+function pad2(n){ return String(n).padStart(2,'0'); }
+function updateNote(){
+if(remHour==='' ){ remNote.textContent = 'Прокрутите колёса и выберите время'; return; }
+remNote.textContent = 'Напоминание будет приходить каждый день в '+remHour+':'+pad2(remMin);
+}
+function setupWheel(wheelId, onPick){
+var wheel = document.getElementById(wheelId);
+function items(){ return wheel.querySelectorAll('.wh'); }
+function paint(v){ items().forEach(function(it){ it.classList.toggle('on', it.getAttribute('data-v')===String(v)); }); }
+function setFromCenter(){
+var cr = wheel.getBoundingClientRect();
+var cy = cr.top + cr.height/2;
+var best=null, bd=1e9;
+items().forEach(function(it){
+var r = it.getBoundingClientRect();
+var d = Math.abs((r.top + r.height/2) - cy);
+if(d<bd){ bd=d; best=it; }
+});
+if(best){ var v = best.getAttribute('data-v'); paint(v); onPick(v); }
+}
+var t;
+wheel.addEventListener('scroll', function(){ clearTimeout(t); t=setTimeout(setFromCenter, 90); });
+items().forEach(function(it){
+it.addEventListener('click', function(){
+var v = it.getAttribute('data-v'); paint(v); onPick(v);
+var off = it.offsetTop - (wheel.clientHeight - it.offsetHeight)/2;
+try{ wheel.scrollTo({ top: off, behavior:'smooth' }); }catch(e){ wheel.scrollTop = off; }
+});
+});
+return {
+centerTo: function(v){
+var sel = wheel.querySelector('.wh[data-v="'+v+'"]');
+if(sel) wheel.scrollTop = sel.offsetTop - (wheel.clientHeight - sel.offsetHeight)/2;
+}
+};
+}
+var whH = setupWheel('wheel-h', function(v){ remHour = parseInt(v,10); set('dn_rem_hour', remHour); updateNote(); });
+var whM = setupWheel('wheel-m', function(v){ remMin = parseInt(v,10); set('dn_rem_minute', remMin); updateNote(); });
+if(remHour!=='') whH.centerTo(remHour);
+whM.centerTo(remMin);
+updateNote();
 
-  // --- Бонус: калькулятор денежной ходьбы ---
-  document.getElementById('bonus-calc').addEventListener('click', () => {
-    const step = parseFloat(document.getElementById('bonus-step').value) || 70;
-    const walk = parseFloat(document.getElementById('bonus-walk').value) || 5000;
-    const rate = parseFloat(document.getElementById('bonus-rate').value) || 1;
-    const result = (step * walk * rate) / 100; // см -> м, затем * руб/шаг
-    document.getElementById('bonus-result').textContent = `Результат: \${result.toLocaleString()} ₽`;
-  });
+async function api(action, extra){
+var body = { initData: (tg&&tg.initData)||'', action: action };
+if(extra) Object.keys(extra).forEach(function(k){ body[k]=extra[k]; });
+var r = await fetch('https://dnevnik-swart.vercel.app/register',
+{method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+return r.json();
+}
+document.getElementById('btn-start').addEventListener('click', async function(){
+if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так бот узнает, кому писать'); return; }
+if(remHour===''){ toast('Сначала выберите время'); return; }
+try{
+var res = await api('start', { hour: remHour, minute: remMin });
+if(res.ok) toast('Готово! Напоминание будет приходить каждый день в '+remHour+':'+pad2(remMin)+' ✨');
+else toast(res.error || 'Не получилось — проверьте токен бота');
+}catch(e){ toast('Сеть недоступна — попробуйте ещё раз'); }
+});
+// ---- кнопки витрины ----
+function openExternal(u){
+if(tg && tg.openLink) tg.openLink(u); else window.open(u,'_blank');
+}
+document.getElementById('btn-pay').addEventListener('click', function(){ openExternal(PAY_URL); });
+document.getElementById('btn-gift').addEventListener('click', function(){ openExternal(PAY_URL); });
+document.getElementById('btn-donate').addEventListener('click', function(){ openExternal(DONATE_URL); });
+document.getElementById('btn-channel').addEventListener('click', function(){ openExternal(CHANNEL_URL); });
+document.getElementById('btn-ipaid').addEventListener('click', function(){
+toast('Спасибо! Напиши Анне в личку — активирую доступ в течение пары минут 💛');
+});
+// ---- архив ----
+function renderArchive(){
+var list = document.getElementById('archlist');
+var keys = Object.keys(days).filter(function(k){ return Object.keys(days[k]).length; }).sort().reverse();
+document.getElementById('archempty').style.display = keys.length ? 'none' : '';
+list.innerHTML = '';
+keys.forEach(function(k){
+var d = days[k], rows = [];
+if(d.t_mood) rows.push('<p><b>Состояние:</b> '+esc(d.t_mood)+'</p>');
+['t_gr','t_future','t_state','t_step','t_diff','t_win'].forEach(function(f){
+if(d[f]) rows.push('<p><b>'+fLabel(f)+':</b> '+esc(d[f])+'</p>');
+});
+if(!rows.length) return;
+var item = document.createElement('div');
+item.className = 'architem';
+item.innerHTML = '<button class="archhead">'+humanDate(k)+'<span>▾</span></button><div class="archbody">'+rows.join('')+'</div>';
+item.querySelector('.archhead').addEventListener('click', function(){ item.classList.toggle('open'); });
+list.appendChild(item);
+});
+}
+function fLabel(f){
+return {t_mood:'Состояние', t_gr:'Благодарности', t_future:'За то, чего ещё нет', t_state:'К точке В', t_step:'Шаг к целям', t_diff:'Делаю иначе', t_win:'Победа дня'}[f] || f;
+}
+function humanDate(k){
+var p = k.split('-');
+return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString('ru-RU',{day:'numeric', month:'long', year:'numeric'});
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
-  // --- Тост-уведомления ---
-  function showToast(msg) {
-    const toast = document.getElementById('toast');
-    toast.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3000);
-  }
-
-  // --- Дата и время ---
-  const dateLine = document.getElementById('dateline');
-  const now = new Date();
-  const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-  dateLine.textContent = now.toLocaleDateString('ru-RU', options);
-
-  // --- Кнопка «Старт у бота» ---
-  document.getElementById('btn-start').addEventListener('click', () => {
-    tg.sendData('start_reminder'); // Отправляем данные боту
-    showToast('Напоминание активировано!');
-  });
-
-  // --- Сохранение (заглушка) ---
-  document.querySelectorAll('.savebar').forEach(btn => {
-    btn.addEventListener('click', () => {
-      showToast('Данные сохранены локально');
-      // Здесь можно добавить логику сохранения в localStorage или отправки на сервер
-    });
-  });
-
-  // --- Архив (заглушка) ---
-  function renderArchive() {
-    const list = document.getElementById('archive-list');
-    const template = document.getElementById('arch-template');
-    for (let i = 0; i < 5; i++) {
-      const item = template.cloneNode(true);
-      item.style.display = 'block';
-      const date = new Date();
-      date.setDate(date.getDate() - i);
-      item.querySelector('.arch-date').textContent = date.toLocaleDateString('ru-RU');
-      item.querySelector('.archbody').innerHTML = `<p>Запись за \${date.toLocaleDateString('ru-RU')}</p><p>Здесь будет содержимое вашей записи...</p>`;
-      item.querySelector('.archhead').addEventListener('click', () => {
-        item.classList.toggle('open');
-      });
-      list.appendChild(item);
-    }
-  }
-  renderArchive();
-
-  // --- Инициализация ---
-  updatePageTitle('about');
+loadAll(); updCalc(); refreshHints(); updatePbCounts();
+})();
 </script>
 </body>
 </html>
