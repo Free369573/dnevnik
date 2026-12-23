@@ -637,14 +637,14 @@ nav{
   // под-вкладки целей
   var subnavs = document.querySelectorAll('[data-g]');
   var gmap = {year:'g-year', month:'g-month', bonus:'g-bonus'};
-  subnavs.forEach(function(p){
+ subnavs.forEach(function(p){
+  p.addEventListener('click', function(){
     flushPending(false);
-    p.addEventListener('click', function(){
-      subnavs.forEach(function(x){ x.classList.toggle('on', x===p); });
-      Object.keys(gmap).forEach(function(k){ document.getElementById(gmap[k]).style.display = (k===p.getAttribute('data-g')?'':'none'); });
-      refreshHints();
-    });
+    subnavs.forEach(function(x){ x.classList.toggle('on', x===p); });
+    Object.keys(gmap).forEach(function(k){ document.getElementById(gmap[k]).style.display = (k===p.getAttribute('data-g')?'':'none'); });
+    refreshHints();
   });
+});
 
   // ---- поля и автосохранение ----
   var toastT2;
