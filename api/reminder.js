@@ -54,7 +54,7 @@ export default async function handler(req, res) {
 
         // Запоминаем, что сегодня уже отправили — чтобы не задублировать
         s.lastSent = todayKey;
-        await put(b.pathname, JSON.stringify(s), { access: "public" });
+        await put(b.pathname, JSON.stringify(s), { access: "private", allowOverwrite: true });
       }
     } catch (e) {
       console.log("REMINDER ошибка чтения/отправки:", b.pathname, e.message);
