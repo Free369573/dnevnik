@@ -1,5 +1,5 @@
 const CHAT_ID = '8944883118';
-const BOT_TOKEN = '9241008866:AAGg5Ib9vrfbC3ZQ-C-qvkWQJhnoIXpK73E';
+const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const SECRET = 'lava-dnevnik-2026';
 
 module.exports = async function handler(req, res) {
