@@ -636,6 +636,15 @@ body.trial .trialbanner{display:block}
 </ul>
 <p class="note">Подписка на 12 месяцев. Оплата — на защищённой странице Lava.top, доступ открывается после подтверждения.</p>
 </div>
+<div class="card" style="text-align:center">
+<h3>Валюта оплаты</h3>
+<div class="pills" id="currpills" style="justify-content:center">
+<button class="pill on" data-c="RUB">490 ₽</button>
+<button class="pill" data-c="EUR">5.54 €</button>
+<button class="pill" data-c="USD">5.93 $</button>
+</div>
+<p class="note">Рубли — карты МИР и СБП. Евро и доллары — международные карты и PayPal.</p>
+</div>
 <button class="btn" id="btn-pay">Оплатить доступ ✦</button>
   <div style="margin:12px 4px 0; font-size:13px; color:#8A7A6A; text-align:left;">
   <label style="display:flex; gap:8px; align-items:flex-start; margin:6px 0;">
@@ -1051,7 +1060,7 @@ document.getElementById('btn-pay').addEventListener('click', async function(){
   if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так мы свяжем оплату с тобой'); return; }
   toast('Создаём страницу оплаты…');
   try{
-    var r = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData})});
+    var r = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency()})
     var res = await r.json();
     if(res.ok && res.url) openExternal(res.url);
     else toast(res.error || 'Не получилось — попробуйте ещё раз');
@@ -1102,6 +1111,21 @@ loadAll(); updCalc(); refreshHints(); updatePbCounts(); if(!hasAccess) document.
   var p = document.getElementById('consentPolicy');
   var pay = document.getElementById('btn-pay');
   var gift = document.getElementById('btn-gift');
+  var cur = 'RUB';
+try{
+  var lc = (window.Telegram && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user && window.Telegram.WebApp.initDataUnsafe.user.language_code) || 'ru';
+  cur = lc && lc.indexOf('ru') === 0 ? 'RUB' : 'EUR';
+}catch(e){}
+var pills = document.querySelectorAll('#currpills .pill');
+pills.forEach(function(p){
+  if(p.getAttribute('data-c') === cur) p.classList.add('on');
+  else p.classList.remove('on');
+  p.addEventListener('click', function(){
+    cur = p.getAttribute('data-c');
+    pills.forEach(function(x){ x.classList.toggle('on', x === p); });
+  });
+});
+window.__payCurrency = function(){ return cur; };
   if(!o || !p || !pay) return;
   function upd(){
     var ok = o.checked && p.checked;
