@@ -27,6 +27,7 @@ export default async function handler(req, res) {
 
   try {
     const isGift = !!(req.body && req.body.gift);
+    const product = (req.body && req.body.product) === "ezhe" ? "ezhe" : "dnevnik";
     const CURS = ['RUB','EUR','USD'];
     const currency = CURS.includes(req.body && req.body.currency) ? req.body.currency : 'RUB';
     const AMOUNTS = {
@@ -41,7 +42,24 @@ export default async function handler(req, res) {
     };
     const m = (req.body && req.body.method) || "card";
     const provider = METHODS[currency][m] || METHODS[currency].card;
+    const payMethod = provider === "PAY2ME" ? "SBP" : undefined;
+    const offerId = product === "ezhe"
+      ? (process.env.LAVA_EJ_OFFER_ID || process.env.LAVA_OFFER_ID)
+      : process.env.LAVA_OFFER_ID;
     const amount = AMOUNTS[currency];
+    const base = process.env.URL || "https://dnevnik-swart.vercel.app";
+
+    const body = {
+      email: tgId + "@dnevnik.bot",
+      offerId: offerId,
+      currency: currency,
+      amount: amount,
+      paymentProvider: provider,
+      successful_return_url: base + "/?paid=1",
+      failure_return_url: base + "/?paid=0",
+      cancel_return_url: base + "/?paid=0"
+    };
+    if (payMethod) body.paymentMethod = payMethod;
 
     const r = await fetch("https://gate.lava.top/api/v3/invoice", {
       method: "POST",
@@ -50,14 +68,7 @@ export default async function handler(req, res) {
         "Content-Type": "application/json",
         "X-Api-Key": process.env.LAVA_API_KEY
       },
-      body: JSON.stringify({
-        email: tgId + "@dnevnik.bot",
-        offerId: process.env.LAVA_OFFER_ID,
-        currency: currency,
-        amount: amount,
-        paymentProvider: provider,
-        successful_return_url: (process.env.URL || "https://dnevnik-swart.vercel.app") + "/?paid=1"
-      })
+      body: JSON.stringify(body)
     });
     const j = await r.json();
     const url = j.paymentUrl || j.url || (j.invoice && j.invoice.paymentUrl);
@@ -67,7 +78,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: false, error: "Lava не создала счёт (" + r.status + ")" });
     }
     try {
-      await put("inv/" + invId, JSON.stringify({ id: tgId, name: name, gift: isGift }), { access: "private" });
+      await put("inv/" + invId, JSON.stringify({ id: tgId, name: name, gift: isGift, product: product }), { access: "private" });
     } catch (e) { console.log("map save error:", e.message); }
     return res.status(200).json({ ok: true, url: url });
   } catch (e) {
