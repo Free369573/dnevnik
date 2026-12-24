@@ -657,6 +657,14 @@ body.trial .trialbanner{display:block}
   </label>
 </div>
 <button class="btn gold" id="btn-gift">Купить в подарок ✦</button>
+<div class="hintbox" style="margin-top:10px">
+  <b>Активировать подарок</b>
+  <p class="note">Введите код из сообщения — и доступ откроется на 12 месяцев.</p>
+  <div class="linerow" style="margin-top:8px">
+    <input type="text" id="inp-giftcode" placeholder="GIFT-XXXXXXXX" style="text-transform:uppercase">
+    <button type="button" class="pill mini" id="btn-activate">Активировать</button>
+  </div>
+</div>
 <button class="btn gold" id="btn-donate">Благодарность Анне ♥</button>
 <button class="btn gold" id="btn-channel">Наш канал ✦</button>
 <button class="btn small gold" id="btn-ipaid" style="width:100%">Я оплатил(а) ✦</button>
@@ -719,6 +727,28 @@ try{
   hasAccess = paidIds.indexOf(myId) !== -1;
 }catch(e){ hasAccess = false; }
 if(!tg || !tg.initData) hasAccess = true;
+// мягкое напоминание о сроке доступа — внизу страниц, без давления
+try{
+  if(hasAccess && myId && tg && tg.initData){
+    fetch('https://dnevnik-swart.vercel.app/api/until', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(j.ok && j.until){
+          var txt = '✦ Доступ активен до ' + j.until.split('-').reverse().join('.') + ' ✦';
+          ['tab-about','tab-shop'].forEach(function(id){
+            var sec = document.getElementById(id);
+            if(sec && !document.getElementById('access-'+id)){
+              var p = document.createElement('p');
+              p.className = 'note'; p.id = 'access-'+id;
+              p.style.cssText = 'text-align:center; margin-top:16px; font-size:13px; opacity:.75';
+              p.textContent = txt;
+              sec.appendChild(p);
+            }
+          });
+        }
+      });
+  }
+}catch(e){}
 if(tg){ try{ tg.expand(); }catch(e){} if(tg.initDataUnsafe && tg.initDataUnsafe.user && !nameInp.value){ nameInp.value = tg.initDataUnsafe.user.first_name || ''; } }
 nameInp.addEventListener('input', function(){ set('dn_name', nameInp.value); });
 function greeting(){
@@ -1067,7 +1097,36 @@ document.getElementById('btn-pay').addEventListener('click', async function(){
     else toast(j.error || 'Не получилось — попробуйте ещё раз');
   }catch(e){ toast('Сеть недоступна: ' + (e && e.message ? e.message : e)); }
 });
-document.getElementById('btn-gift').addEventListener('click', function(){ openExternal(PAY_URL); });
+document.getElementById('btn-gift').addEventListener('click', async function(){
+  if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так мы свяжем оплату с тобой'); return; }
+  toast('Создаём страницу подарка…');
+  try{
+    var res = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency(), gift: true})});
+    var j = {};
+    try{ j = await res.json(); }catch(e2){}
+    if(j.ok && j.url) openExternal(j.url);
+    else toast(j.error || 'Не получилось — попробуйте ещё раз');
+  }catch(e){ toast('Сеть недоступна: ' + (e && e.message ? e.message : e)); }
+});
+document.getElementById('btn-activate').addEventListener('click', async function(){
+  if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram'); return; }
+  var code = (document.getElementById('inp-giftcode').value || '').trim().toUpperCase();
+  if(!code){ toast('Введите код подарка'); return; }
+  try{
+    var r = await fetch('https://dnevnik-swart.vercel.app/api/gift', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, code: code})});
+    var j = {};
+    try{ j = await r.json(); }catch(e2){}
+    if(j.ok){
+      hasAccess = true;
+      document.body.classList.remove('trial');
+      ['tab-about','tab-shop'].forEach(function(id){
+        var p = document.getElementById('access-'+id);
+        if(p) p.textContent = '✦ Доступ активен до ' + j.until.split('-').reverse().join('.') + ' ✦';
+      });
+      toast('Подарок активирован ✨ Доступ до ' + j.until.split('-').reverse().join('.'));
+    } else toast(j.error || 'Не получилось — попробуйте ещё раз');
+  }catch(e){ toast('Сеть недоступна: ' + (e && e.message ? e.message : e)); }
+});
 document.getElementById('btn-donate').addEventListener('click', function(){ openExternal(DONATE_URL); });
 document.getElementById('btn-channel').addEventListener('click', function(){ openExternal(CHANNEL_URL); });
 document.getElementById('btn-ipaid').addEventListener('click', function(){
