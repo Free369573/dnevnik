@@ -197,10 +197,10 @@ select{padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);backgr
   <input id="nameInput" class="name-input" placeholder="Твоё имя">
   <div class="cal-card">
    <div class="cal-head">
-    <button class="nav" id="mPrev">←</button>
+    <button class="nav" id="mPrev" onclick="prevMonth()">←</button>
     <select id="monthSel"></select>
     <select id="yearSel"></select>
-    <button class="nav" id="mNext">→</button>
+    <button class="nav" id="mNext" onclick="nextMonth()">→</button>
    </div>
    <div class="wrow" id="wrow"></div>
    <div class="grid" id="grid"></div>
@@ -424,8 +424,6 @@ function renderCalendar(){
 }
 function prevMonth(){view.m--;if(view.m<0){view.m=11;view.y--}renderCalendar()}
 function nextMonth(){view.m++;if(view.m>11){view.m=0;view.y++}renderCalendar()}
-$('mPrev').addEventListener('click',prevMonth);
-$('mNext').addEventListener('click',nextMonth);
 $('monthSel').addEventListener('change',function(){view.m=+this.value;renderCalendar()});
 $('yearSel').addEventListener('change',function(){view.y=+this.value;renderCalendar()});
 
