@@ -59,7 +59,8 @@
   #coverSub{color:var(--gold); opacity:.75; letter-spacing:.42em; font-size:12px; font-style:italic; margin-top:12px; text-transform:lowercase;}
   .stars{color:var(--gold); font-size:13px; letter-spacing:14px; margin-top:14px; text-indent:14px;}
   .sectionLbl{color:var(--gold); opacity:.8; letter-spacing:.35em; font-size:11px; margin-top:26px;}
-  .palRow{display:flex; gap:14px; margin-top:12px;}
+  #palLblCover{margin-top:auto;}
+  .palRow{display:flex; gap:14px; margin-top:12px; justify-content:center;}
   .pal{width:26px; height:26px; border-radius:50%; cursor:pointer; border:2px solid transparent; box-shadow:inset 0 2px 4px rgba(0,0,0,.4), 0 1px 3px rgba(0,0,0,.4); transition:transform .15s;}
   .pal:hover{transform:scale(1.15);}
   .pal.sel{border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,169,97,.25);}
@@ -70,7 +71,7 @@
   #coverHint{color:var(--gold); opacity:.7; font-style:italic; font-size:13px; margin-top:24px; text-align:center;}
   /* ремешок с пряжкой */
   #strap{
-    margin-top:auto; margin-bottom:6px;
+    margin-top:auto; margin-bottom:0;
     width:100%; height:58px; cursor:pointer;
     background:linear-gradient(180deg, rgba(0,0,0,.38), rgba(0,0,0,.18) 45%, rgba(0,0,0,.38));
     border-radius:8px; position:relative;
@@ -206,11 +207,6 @@
     <h2 id="coverTitle">ЕЖЕДНЕВНИК</h2>
     <div id="coverSub">добро пожаловать</div>
     <div class="stars">✦ ✦ ✦</div>
-    <div class="sectionLbl" id="palLblCover">ПАЛИТРА</div>
-    <div class="palRow" id="palRowCover"></div>
-    <div class="sectionLbl" id="langLblCover">ЯЗЫК</div>
-    <div class="langRow" id="langRowCover"></div>
-    <div id="coverHint">нажми на замочек, чтобы открыть</div>
     <div id="strap" title="открыть">
       <div id="buckle">
         <svg viewBox="0 0 60 52" fill="none" stroke="#7A5E24" stroke-width="1.3">
@@ -223,6 +219,11 @@
         </svg>
       </div>
     </div>
+    <div id="coverHint">нажми на замочек, чтобы открыть</div>
+    <div class="sectionLbl" id="palLblCover">ПАЛИТРА</div>
+    <div class="palRow" id="palRowCover"></div>
+    <div class="sectionLbl" id="langLblCover">ЯЗЫК</div>
+    <div class="langRow" id="langRowCover"></div>
   </div>
 </div>
 
@@ -348,7 +349,7 @@ function buildCal(){
   const mSel=document.getElementById('monthSel'), ySel=document.getElementById('yearSel');
   if(mSel.options.length!==12){
     mSel.innerHTML=''; for(let i=0;i<12;i++){const o=document.createElement('option'); o.value=i; mSel.appendChild(o);}
-    ySel.innerHTML=''; for(let y=2026;y<=2028;y++){const o=document.createElement('option'); o.value=y; ySel.appendChild(o);}
+    ySel.innerHTML=''; for(let y=2026;y<=2028;y++){const o=document.createElement('option'); o.value=y; o.textContent=y; ySel.appendChild(o);}
   }
   for(let i=0;i<12;i++) mSel.options[i].textContent=monthName(i);
   mSel.value=calM; ySel.value=calY;
