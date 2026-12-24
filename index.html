@@ -1101,6 +1101,7 @@ var r = await fetch('https://dnevnik-swart.vercel.app/register',
 return r.json();
 }
 document.getElementById('btn-start').addEventListener('click', async function(){
+if (typeof ym === 'function') ym(115440484, 'reachGoal', 'start_bot');
 if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так бот узнает, кому писать'); return; }
 if(remHour==='' && remDays!==''){ toast('Сначала выберите время'); return; }
 try{
