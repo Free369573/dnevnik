@@ -38,34 +38,34 @@ input,textarea,select{font-family:inherit;color:inherit}
 .cover-sub{margin-top:14px;font-size:16px;letter-spacing:.35em;margin-right:-.35em;
   color:rgba(233,213,170,.9);font-style:italic}
 .cover-stars{margin-top:18px;display:flex;justify-content:center;gap:26px;color:var(--gold);font-size:17px}
-.strap{position:absolute;top:50%;left:0;right:0;height:96px;transform:translateY(-50%);z-index:3}
+.strap{position:absolute;top:50%;left:0;right:0;height:88px;transform:translateY(-50%);z-index:3}
 .strap-band{position:absolute;inset:0;background:rgba(0,0,0,.28)}
 .strap-stitch{position:absolute;inset:12px;border:1.5px dashed rgba(201,169,97,.6)}
 .buckle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:128px;height:168px;border-radius:20px;
+  width:104px;height:136px;border-radius:16px;
   background:linear-gradient(160deg,#E8CE8F 0%,#C9A961 45%,#A9853F 100%);
   box-shadow:0 10px 24px rgba(0,0,0,.45), inset 0 2px 3px rgba(255,255,255,.5);
   display:flex;align-items:center;justify-content:center}
 .buckle:active{transform:translate(-50%,-50%) scale(.97)}
-.buckle-hole{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
-  width:10px;height:10px;border-radius:50%;background:rgba(70,50,10,.55)}
-.flower{width:74px;height:74px}
-.cover-hint{position:absolute;top:calc(50% + 78px);left:16px;right:16px;text-align:center;
+.buckle-hole{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+  width:8px;height:8px;border-radius:50%;background:rgba(70,50,10,.55)}
+.flower{width:58px;height:58px}
+.cover-hint{position:absolute;top:calc(50% + 64px);left:16px;right:16px;text-align:center;
   color:rgba(233,213,170,.85);font-style:italic;font-size:15px;z-index:2}
 .cover-bottom{position:absolute;bottom:26px;left:16px;right:16px;text-align:center;z-index:2}
-.lbl{font-size:11px;letter-spacing:.3em;margin-right:-.3em;color:rgba(233,213,170,.75);margin-bottom:12px}
-.dots{display:flex;justify-content:center;gap:18px;margin-bottom:30px}
-.dot{width:38px;height:38px;border-radius:50%;box-shadow:inset 0 3px 6px rgba(0,0,0,.4),0 1px 2px rgba(255,255,255,.15);
+.lbl{font-size:11px;letter-spacing:.3em;margin-right:-.3em;color:rgba(233,213,170,.75);margin-bottom:10px}
+.dots{display:flex;justify-content:center;gap:14px;margin-bottom:24px}
+.dot{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 3px 6px rgba(0,0,0,.4),0 1px 2px rgba(255,255,255,.15);
   border:2px solid transparent}
 .dot.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,169,97,.4),inset 0 3px 6px rgba(0,0,0,.4)}
-.langs{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
-.lang{padding:9px 18px;border-radius:22px;border:1px solid rgba(201,169,97,.7);
-  color:#EAD9B0;font-size:16px;background:transparent}
+.langs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.lang{padding:7px 13px;border-radius:18px;border:1px solid rgba(201,169,97,.7);
+  color:#EAD9B0;font-size:14px;background:transparent}
 .lang.sel{background:var(--gold);color:#2E2410;font-weight:bold}
 
 /* ---------- COMMON ---------- */
 .wrap{max-width:620px;margin:0 auto;padding:24px 18px 48px}
-.lbl-dark{font-size:11px;letter-spacing:.3em;margin-right:-.3em;color:var(--accent);opacity:.8;margin-bottom:12px}
+.lbl-dark{font-size:11px;letter-spacing:.3em;margin-right:-.3em;color:var(--accent);opacity:.8;margin-bottom:10px}
 .gold-btn{display:block;margin:26px auto 6px;padding:14px 30px;border-radius:26px;
   background:linear-gradient(160deg,#E8CE8F,#C9A961 60%,#B08D48);color:#2E2410;font-weight:bold;
   font-size:17px;box-shadow:0 6px 16px rgba(160,120,40,.3)}
@@ -78,9 +78,9 @@ input,textarea,select{font-family:inherit;color:inherit}
 .cal-card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px 14px;
   box-shadow:0 8px 22px rgba(90,60,20,.08)}
 .cal-head{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px}
-.nav{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);font-size:18px;color:var(--accent)}
+.nav{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);font-size:17px;color:var(--accent)}
 select{padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);
-  font-size:16px;outline:none;max-width:46vw}
+  font-size:16px;outline:none;max-width:42vw}
 .wrow{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:var(--accent);font-size:14px;margin-bottom:8px}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:8px;text-align:center}
 .day-cell{height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -186,15 +186,21 @@ select{padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);backgr
 
 <!-- TITLE -->
 <div id="titleView" class="page">
- <div class="wrap">
+ <div class="topbar">
+  <div style="width:42px"></div>
+  <div class="tb-right">
+   <button class="round" id="titleClose">✕</button>
+  </div>
+ </div>
+ <div class="wrap" style="padding-top:8px">
   <div class="greet" id="greet"></div>
   <input id="nameInput" class="name-input" placeholder="Твоё имя">
   <div class="cal-card">
    <div class="cal-head">
-    <button class="nav" id="mPrev">‹</button>
+    <button class="nav" id="mPrev">←</button>
     <select id="monthSel"></select>
     <select id="yearSel"></select>
-    <button class="nav" id="mNext">›</button>
+    <button class="nav" id="mNext">→</button>
    </div>
    <div class="wrow" id="wrow"></div>
    <div class="grid" id="grid"></div>
@@ -382,9 +388,11 @@ function openTitle(){
  $('titleView').classList.add('on');
  var d=new Date();view.m=d.getMonth();view.y=d.getFullYear();
  renderCalendar();
+ window.scrollTo(0,0);
 }
 
 /* ---- title ---- */
+$('titleClose').addEventListener('click',function(){show('coverView')});
 $('nameInput').addEventListener('input',function(){S.name=this.value;save();applyTexts()});
 
 function renderCalendar(){
@@ -413,16 +421,19 @@ function renderCalendar(){
   g.appendChild(c);
  }
 }
-$('mPrev').onclick=function(){view.m--;if(view.m<0){view.m=11;view.y--}renderCalendar()};
-$('mNext').onclick=function(){view.m++;if(view.m>11){view.m=0;view.y++}renderCalendar()};
-$('monthSel').onchange=function(){view.m=+this.value;renderCalendar()};
-$('yearSel').onchange=function(){view.y=+this.value;renderCalendar()};
+function prevMonth(){view.m--;if(view.m<0){view.m=11;view.y--}renderCalendar()}
+function nextMonth(){view.m++;if(view.m>11){view.m=0;view.y++}renderCalendar()}
+$('mPrev').addEventListener('click',prevMonth);
+$('mNext').addEventListener('click',nextMonth);
+$('monthSel').addEventListener('change',function(){view.m=+this.value;renderCalendar()});
+$('yearSel').addEventListener('change',function(){view.y=+this.value;renderCalendar()});
 
 /* ---- day page ---- */
 function openDay(key){view.day=key;renderDay();show('dayView')}
-$('dayBack').onclick=$('dayClose').onclick=function(){show('titleView')};
-$('dPrev').onclick=function(){shiftDay(-1)};
-$('dToday').onclick=function(){openDay(ymd(new Date()))};
+$('dayBack').addEventListener('click',function(){renderCalendar();show('titleView')});
+$('dayClose').addEventListener('click',function(){show('coverView')});
+$('dPrev').addEventListener('click',function(){shiftDay(-1)});
+$('dToday').addEventListener('click',function(){openDay(ymd(new Date()))});
 function shiftDay(dir){
  var p=view.day.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);
  d.setDate(d.getDate()+dir);openDay(ymd(d));
@@ -473,12 +484,12 @@ function toggleRem(i){
  list.forEach(function(x){x._remEdit=false});
  list[i]._remEdit=!list[i]._remEdit;save();renderDay();
 }
-$('taskAdd').onclick=function(){
+$('taskAdd').addEventListener('click',function(){
  $('taskForm').style.display='block';$('taskText').value='';$('taskTime').value='';
  $('taskText').focus();
-};
-$('taskCancel').onclick=function(){$('taskForm').style.display='none'};
-$('taskSave').onclick=saveTask;
+});
+$('taskCancel').addEventListener('click',function(){$('taskForm').style.display='none'});
+$('taskSave').addEventListener('click',saveTask);
 $('taskText').addEventListener('keydown',function(e){if(e.key==='Enter')saveTask()});
 function saveTask(){
  var txt=$('taskText').value.trim();if(!txt)return;
@@ -529,16 +540,16 @@ function editNoteTitle(i,card,ti){
  inp.addEventListener('blur',done);
  inp.addEventListener('keydown',function(e){if(e.key==='Enter')inp.blur()});
 }
-$('noteAdd').onclick=function(){
+$('noteAdd').addEventListener('click',function(){
  S.notes.push({title:(S.lang==='ru'?'Раздел '+(S.notes.length+1):S.lang==='fr'?'Section '+(S.notes.length+1):S.lang==='de'?'Abschnitt '+(S.notes.length+1):'Section '+(S.notes.length+1)),text:''});
  save();renderNotes();
  var cards=$('notesList').querySelectorAll('.note');
  if(cards.length)cards[cards.length-1].scrollIntoView({behavior:'smooth',block:'center'});
-};
+});
 
 /* ---- products ---- */
-$('productsBtn').onclick=function(){renderProducts();show('prodView')};
-$('prodBack').onclick=function(){renderCalendar();show('titleView')};
+$('productsBtn').addEventListener('click',function(){renderProducts();show('prodView')});
+$('prodBack').addEventListener('click',function(){renderCalendar();show('titleView')});
 function renderProducts(){
  var t=T(),box=$('prodList');box.innerHTML='';
  if(!S.products.length){var e=document.createElement('div');e.className='empty';e.textContent=t.prodEmpty;box.appendChild(e)}
@@ -557,9 +568,9 @@ function addProduct(){
  S.products.push({t:v,done:false});save();renderProducts();
  $('prodText').value='';$('prodText').focus();
 }
-$('prodSave').onclick=addProduct;
+$('prodSave').addEventListener('click',addProduct);
 $('prodText').addEventListener('keydown',function(e){if(e.key==='Enter')addProduct()});
-$('prodAdd').onclick=function(){$('prodText').focus()};
+$('prodAdd').addEventListener('click',function(){$('prodText').focus()});
 
 /* ---- init ---- */
 applyPal();renderPal();renderLang();applyTexts();
