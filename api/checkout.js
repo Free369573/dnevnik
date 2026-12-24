@@ -46,7 +46,6 @@ const amount = AMOUNTS[currency];
         email: tgId + "@dnevnik.bot",
         offerId: process.env.LAVA_OFFER_ID,
         currency: currency,
-        amount: amount,
         successful_return_url: (process.env.URL || "https://dnevnik-swart.vercel.app") + "/?paid=1"
       })
     });
