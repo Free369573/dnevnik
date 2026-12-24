@@ -60,7 +60,12 @@ export default async function handler(req, res) {
       }
       const s = JSON.parse(text);
       console.log(`REMINDER запись: ${b.pathname} -> час ${s.hour}, id=${s.id}, name=${s.name}`);
-
+      const days = typeof s.days === "string" ? s.days : "1234567";
+      let wd = now.getUTCDay(); if (wd === 0) wd = 7;
+      if (days.indexOf(String(wd)) < 0) {
+      console.log(`REMINDER: у ${s.name} сегодня тихий день (${wd}) — пропускаем`);
+      continue;
+      }
       const h = Number(s.hour);
       const rec = paidMap[s.id];
 
