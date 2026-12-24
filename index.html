@@ -1109,6 +1109,35 @@ document.getElementById('btn-gift').addEventListener('click', async function(){
     else toast(j.error || 'Не получилось — попробуйте ещё раз');
   }catch(e){ toast('Сеть недоступна: ' + (e && e.message ? e.message : e)); }
 });
+  // ---- выбор способа оплаты ----
+var PAY_METHODS = {
+  RUB: [{id:'card', label:'Карта'},{id:'sbp', label:'СБП'}],
+  EUR: [{id:'card', label:'Карта'},{id:'paypal', label:'PayPal'}],
+  USD: [{id:'card', label:'Карта'},{id:'paypal', label:'PayPal'}]
+};
+var __payMethod = 'card';
+function renderPayMethods(){
+  var box = document.getElementById('methodpills');
+  if(!box) return;
+  var cur = window.__payCurrency ? window.__payCurrency() : 'RUB';
+  var opts = PAY_METHODS[cur] || PAY_METHODS.RUB;
+  if(!opts.some(function(o){ return o.id === __payMethod; })) __payMethod = 'card';
+  box.innerHTML = '';
+  opts.forEach(function(m){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill' + (m.id === __payMethod ? ' on' : '');
+    b.textContent = m.label;
+    b.addEventListener('click', function(){ __payMethod = m.id; renderPayMethods(); });
+    box.appendChild(b);
+  });
+}
+try{
+  var cp = document.getElementById('currpills');
+  if(cp) cp.addEventListener('click', function(){ setTimeout(renderPayMethods, 0); });
+}catch(e){}
+window.__payMethod = function(){ return __payMethod; };
+renderPayMethods();
 document.getElementById('btn-activate').addEventListener('click', async function(){
   if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram'); return; }
   var code = (document.getElementById('inp-giftcode').value || '').trim().toUpperCase();
