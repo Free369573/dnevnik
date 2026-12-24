@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { put } from "@vercel/blob";
+import { get, put } from "@vercel/blob";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -39,6 +39,35 @@ async function sendMsg(token, chatId, text, botUrl) {
   });
 }
 
+async function readSubs() {
+  try {
+    const r = await get("subs.json", { access: "private" });
+    let text;
+    const cands = [r && r.response, r && r.blob, r];
+    for (const c of cands) {
+      if (c && typeof c.text === "function") { text = await c.text(); break; }
+    }
+    if (text === undefined) {
+      const u = r && (r.downloadUrl || r.url);
+      const res = await fetch(u, { headers: { Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}` } });
+      text = await res.text();
+    }
+    const j = JSON.parse(text);
+    return Array.isArray(j && j.subs) ? j.subs : [];
+  } catch (e) { return []; }
+}
+
+async function saveSub(user, name, hour, minute, days) {
+  const subs = await readSubs();
+  const prev = subs.find(s => s.id === user.id);
+  const entry = { id: user.id, name, hour, minute, days, ts: Date.now() };
+  // если время не менялось — сохраняем метку последней отправки, чтобы не задвоить
+  if (prev && prev.hour === hour && prev.minute === minute && prev.lastSent) entry.lastSent = prev.lastSent;
+  const rest = subs.filter(s => s.id !== user.id);
+  rest.push(entry);
+  await put("subs.json", JSON.stringify({ subs: rest }), { access: "private", allowOverwrite: true });
+}
+
 export default async function handler(req, res) {
   if (req.method === "OPTIONS") {
     for (const k in CORS) res.setHeader(k, CORS[k]);
@@ -60,10 +89,11 @@ export default async function handler(req, res) {
   const hour = Number(body.hour);
   const minute = body.minute === undefined || body.minute === "" ? 0 : Number(body.minute);
   const timeOk = hour >= 0 && hour < 24 && minute >= 0 && minute < 60 && Number.isInteger(minute);
+  const days = typeof body.days === "string" ? body.days : "1234567";
 
   if (body.action === "start") {
     if (timeOk) {
-      await put(`sub/${user.id}`, JSON.stringify({ id: user.id, name, hour, minute, days: typeof body.days === "string" ? body.days : "1234567", ts: Date.now() }), { access: "private", allowOverwrite: true });
+      await saveSub(user, name, hour, minute, days);
     }
     await sendMsg(token, user.id,
       `Привет, ${name}! 💛 Напоминания о дневнике настраиваются в самом дневнике — выбери время, и я буду приходить.`);
@@ -72,7 +102,7 @@ export default async function handler(req, res) {
 
   if (body.action === "check") {
     if (!timeOk) return json(res, 400, { ok: false, error: "Сначала выберите время напоминания" });
-    await put(`sub/${user.id}`, JSON.stringify({ id: user.id, name, hour, minute, days: typeof body.days === "string" ? body.days : "1234567", ts: Date.now() }), { access: "private", allowOverwrite: true });
+    await saveSub(user, name, hour, minute, days);
     const part = hour < 11 ? "Доброе утро" : hour < 17 ? "Добрый день" : "Добрый вечер";
     await sendMsg(token, user.id,
       `${part}, ${name}! ✨ Пора за дневник самопрограммирования — там, где фокус, там и результат.`,
