@@ -28,7 +28,7 @@ export default async function handler(req, res) {
 
   try {
   const CURS = ['RUB','EUR','USD'];
-const currency = CURS.includes(data.currency) ? data.currency : 'RUB';
+const currency = CURS.includes(req.body && req.body.currency) ? req.body.currency : 'RUB';
 const AMOUNTS = {
   RUB: Number(process.env.LAVA_AMOUNT || 490),
   EUR: Number(process.env.LAVA_AMOUNT_EUR || 5.54),
