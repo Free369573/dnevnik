@@ -30,6 +30,15 @@ export default async function handler(req, res) {
     const CURS = ['RUB','EUR','USD'];
     const currency = CURS.includes(req.body && req.body.currency) ? req.body.currency : 'RUB';
     const AMOUNTS = {
+   // выбор платёжного провайдера: в рублях карта или СБП, в евро/долларах карта или PayPal
+    const METHODS = {
+      RUB: { card: "SMART_GLOCAL", sbp: "PAY2ME" },
+      EUR: { card: "UNLIMINT", paypal: "PAYPAL" },
+      USD: { card: "UNLIMINT", paypal: "PAYPAL" }
+    };
+    const m = (req.body && req.body.method) || "card";
+    const provider = METHODS[currency][m] || null;
+
       RUB: Number(process.env.LAVA_AMOUNT || 490),
       EUR: Number(process.env.LAVA_AMOUNT_EUR || 5.54),
       USD: Number(process.env.LAVA_AMOUNT_USD || 5.93)
@@ -47,6 +56,7 @@ export default async function handler(req, res) {
         offerId: process.env.LAVA_OFFER_ID,
         currency: currency,
         amount: amount,
+        paymentProvider: provider,
         successful_return_url: (process.env.URL || "https://dnevnik-swart.vercel.app") + "/?paid=1"
       })
     });
