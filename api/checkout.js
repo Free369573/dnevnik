@@ -1,7 +1,6 @@
 import crypto from "crypto";
 import { put } from "@vercel/blob";
 
-// Проверка, что запрос пришёл из мини-приложения Telegram
 function checkInitData(initData) {
   try {
     const params = new URLSearchParams(initData);
@@ -27,14 +26,15 @@ export default async function handler(req, res) {
   if (!tgId) return res.status(200).json({ ok: false, error: "Не удалось определить пользователя" });
 
   try {
-  const CURS = ['RUB','EUR','USD'];
-const currency = CURS.includes(req.body && req.body.currency) ? req.body.currency : 'RUB';
-const AMOUNTS = {
-  RUB: Number(process.env.LAVA_AMOUNT || 490),
-  EUR: Number(process.env.LAVA_AMOUNT_EUR || 5.54),
-  USD: Number(process.env.LAVA_AMOUNT_USD || 5.93)
-};
-const amount = AMOUNTS[currency];
+    const isGift = !!(req.body && req.body.gift);
+    const CURS = ['RUB','EUR','USD'];
+    const currency = CURS.includes(req.body && req.body.currency) ? req.body.currency : 'RUB';
+    const AMOUNTS = {
+      RUB: Number(process.env.LAVA_AMOUNT || 490),
+      EUR: Number(process.env.LAVA_AMOUNT_EUR || 5.54),
+      USD: Number(process.env.LAVA_AMOUNT_USD || 5.93)
+    };
+    const amount = AMOUNTS[currency];
     const r = await fetch("https://gate.lava.top/api/v3/invoice", {
       method: "POST",
       headers: {
@@ -57,9 +57,9 @@ const amount = AMOUNTS[currency];
       console.log("LAVA create error:", r.status, JSON.stringify(j));
       return res.status(200).json({ ok: false, error: "Lava не создала счёт (" + r.status + ")" });
     }
-    // Запоминаем, чей это счёт — вебхук потом по invoiceId найдёт клиентку
+    // Запоминаем, чей это счёт и подарок ли он — вебхук потом разберётся
     try {
-      await put("inv/" + invId, JSON.stringify({ id: tgId, name: name }), { access: "private" });
+      await put("inv/" + invId, JSON.stringify({ id: tgId, name: name, gift: isGift }), { access: "private" });
     } catch (e) { console.log("map save error:", e.message); }
     return res.status(200).json({ ok: true, url: url });
   } catch (e) {
