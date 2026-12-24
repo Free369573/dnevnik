@@ -637,10 +637,19 @@ body.trial .trialbanner{display:block}
 <p class="note">Подписка на 12 месяцев. Оплата — на защищённой странице Lava.top, доступ открывается после подтверждения.</p>
 </div>
 <button class="btn" id="btn-pay">Оплатить доступ ✦</button>
+  <div style="margin:12px 4px 0; font-size:13px; color:#8A7A6A; text-align:left;">
+  <label style="display:flex; gap:8px; align-items:flex-start; margin:6px 0;">
+    <input type="checkbox" id="consentOffer" style="margin-top:4px; accent-color:#7B2D3B;">
+    <span>Принимаю условия <a href="https://dnevnik-swart.vercel.app/oferta.html" style="color:#7B2D3B;">оферты</a> на подписку «Мой дневник»</span>
+  </label>
+  <label style="display:flex; gap:8px; align-items:flex-start; margin:6px 0;">
+    <input type="checkbox" id="consentPolicy" style="margin-top:4px; accent-color:#7B2D3B;">
+    <span>Даю согласие на обработку персональных данных согласно <a href="https://dnevnik-swart.vercel.app/policy.html" style="color:#7B2D3B;">политике конфиденциальности</a></span>
+  </label>
+</div>
 <button class="btn gold" id="btn-gift">Купить в подарок ✦</button>
 <button class="btn gold" id="btn-donate">Благодарность Анне ♥</button>
 <button class="btn gold" id="btn-channel">Наш канал ✦</button>
-<p class="note" style="text-align:center; margin-top:12px">Оферта и политика конфиденциальности — по ссылкам в описании канала.</p>
 <button class="btn small gold" id="btn-ipaid" style="width:100%">Я оплатил(а) ✦</button>
 </section>
 </div>
@@ -1085,6 +1094,23 @@ return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString('ru-RU',{day:'numeric'
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
 loadAll(); updCalc(); refreshHints(); updatePbCounts(); if(!hasAccess) document.body.classList.add('trial'); switchTab('about');
+})();
+</script>
+<script>
+(function(){
+  var o = document.getElementById('consentOffer');
+  var p = document.getElementById('consentPolicy');
+  var pay = document.getElementById('btn-pay');
+  var gift = document.getElementById('btn-gift');
+  if(!o || !p || !pay) return;
+  function upd(){
+    var ok = o.checked && p.checked;
+    pay.disabled = !ok;  pay.style.opacity  = ok ? '1' : '0.45';
+    if(gift){ gift.disabled = !ok; gift.style.opacity = ok ? '1' : '0.45'; }
+  }
+  o.addEventListener('change', upd);
+  p.addEventListener('change', upd);
+  upd();
 })();
 </script>
 </body>
