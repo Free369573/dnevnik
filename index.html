@@ -1102,13 +1102,15 @@ return r.json();
 }
 document.getElementById('btn-start').addEventListener('click', async function(){
 if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так бот узнает, кому писать'); return; }
-if(remHour===''){ toast('Сначала выберите время'); return; }
+if(remHour==='' && remDays!==''){ toast('Сначала выберите время'); return; }
 try{
-var res = await api('start', { hour: remHour, minute: remMin });
-if(res.ok) toast('Готово! Напоминание будет приходить каждый день в '+remHour+':'+pad2(remMin)+' ✨');
-else toast(res.error || 'Не получилось — проверьте токен бота');
+var res = await api('start', { hour: remHour==='' ? 0 : remHour, minute: remMin, days: remDays });
+if(remDays==='') toast('Напоминания отключены 💤 Дни можно вернуть в любой момент');
+else toast('Готово! Напоминание будет приходить в '+remHour+':'+pad2(remMin)+' ✨');
+}else toast(res.error || 'Не получилось — проверьте токен бота');
 }catch(e){ toast('Сеть недоступна — попробуйте ещё раз'); }
 });
+
 // ---- кнопки витрины ----
 function openExternal(u){
 if(tg && tg.openLink) tg.openLink(u); else window.open(u,'_blank');
