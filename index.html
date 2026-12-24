@@ -1061,8 +1061,10 @@ document.getElementById('btn-pay').addEventListener('click', async function(){
   toast('Создаём страницу оплаты…');
   try{
   var res = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency()})});
-    if(res.ok && res.url) openExternal(res.url);
-    else toast(res.error || 'Не получилось — попробуйте ещё раз');
+       var j = {};
+    try{ j = await res.json(); }catch(e2){}
+    if(j.ok && j.url) openExternal(j.url);
+    else toast(j.error || 'Не получилось — попробуйте ещё раз');
   }catch(e){ toast('Сеть недоступна: ' + (e && e.message ? e.message : e)); }
 });
 document.getElementById('btn-gift').addEventListener('click', function(){ openExternal(PAY_URL); });
