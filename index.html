@@ -643,7 +643,8 @@ body.trial .trialbanner{display:block}
 <button class="pill" data-c="EUR">5.54 €</button>
 <button class="pill" data-c="USD">5.93 $</button>
 </div>
-<p class="note">Рубли — карты МИР и СБП. Евро и доллары — международные карты и PayPal.</p>
+<div class="pills" id="methodpills" style="justify-content:center;margin-top:8px"></div>
+<p class="note">Рубли — карта или СБП. Евро и доллары — международная карта или PayPal.</p>
 </div>
 <button class="btn" id="btn-pay">Оплатить доступ ✦</button>
   <div style="margin:12px 4px 0; font-size:13px; color:#8A7A6A; text-align:left;">
@@ -1090,7 +1091,7 @@ document.getElementById('btn-pay').addEventListener('click', async function(){
   if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так мы свяжем оплату с тобой'); return; }
   toast('Создаём страницу оплаты…');
   try{
-  var res = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency()})});
+  var res = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency(), method: window.__payMethod()})});
        var j = {};
     try{ j = await res.json(); }catch(e2){}
     if(j.ok && j.url) openExternal(j.url);
@@ -1101,7 +1102,7 @@ document.getElementById('btn-gift').addEventListener('click', async function(){
   if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так мы свяжем оплату с тобой'); return; }
   toast('Создаём страницу подарка…');
   try{
-    var res = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency(), gift: true})});
+    var res = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency(), method: window.__payMethod(), gift: true})});
     var j = {};
     try{ j = await res.json(); }catch(e2){}
     if(j.ok && j.url) openExternal(j.url);
