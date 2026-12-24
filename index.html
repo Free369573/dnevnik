@@ -342,6 +342,16 @@ body.trial .trialbanner{display:block}
 </div>
 </div>
 <p class="note remnote" id="remnote" style="text-align:center; margin-top:8px">Прокрутите колесо и выберите час</p>
+<p class="note" style="margin-top:10px">В какие дни присылать напоминание?</p>
+<div class="pills" id="remdays">
+  <button class="pill mini" data-d="1">пн</button>
+  <button class="pill mini" data-d="2">вт</button>
+  <button class="pill mini" data-d="3">ср</button>
+  <button class="pill mini" data-d="4">чт</button>
+  <button class="pill mini" data-d="5">пт</button>
+  <button class="pill mini" data-d="6">сб</button>
+  <button class="pill mini" data-d="7">вс</button>
+</div>
 <button class="btn small" id="btn-start">Старт у бота</button>
 <p class="note" style="margin-top:10px">Нажмите «Старт у бота» один раз — так Telegram разрешит боту писать вам. Напоминание придёт в выбранный час каждый день.</p>
 </div>
@@ -1027,7 +1037,8 @@ if(remMin==='' || isNaN(parseInt(remMin,10))) remMin = 0; else remMin = parseInt
 var remNote = document.getElementById('remnote');
 function pad2(n){ return String(n).padStart(2,'0'); }
 function updateNote(){
-if(remHour==='' ){ remNote.textContent = 'Прокрутите колёса и выберите время'; return; }
+if(remDays===''){ remNote.textContent = 'Напоминания отключены'; return; }
+if(remHour===''){ remNote.textContent = 'Прокрутите колёса и выберите время'; return; }
 remNote.textContent = 'Напоминание будет приходить каждый день в '+remHour+':'+pad2(remMin);
 }
 function setupWheel(wheelId, onPick){
@@ -1066,6 +1077,21 @@ var whM = setupWheel('wheel-m', function(v){ remMin = parseInt(v,10); set('dn_re
 if(remHour!=='') whH.centerTo(remHour);
 whM.centerTo(remMin);
 updateNote();
+var remDays = get('dn_rem_days','1234567');
+var rdWrap = document.getElementById('remdays');
+function paintDays(){
+  rdWrap.querySelectorAll('.pill').forEach(function(x){
+    x.classList.toggle('on', remDays.indexOf(x.getAttribute('data-d'))>=0);
+  });
+}
+rdWrap.addEventListener('click', function(e){
+  var p = e.target.closest('.pill'); if(!p) return;
+  var d = p.getAttribute('data-d');
+  remDays = remDays.indexOf(d)>=0 ? remDays.replace(d,'') : remDays + d;
+  set('dn_rem_days', remDays);
+  paintDays(); updateNote();
+});
+paintDays();
 
 async function api(action, extra){
 var body = { initData: (tg&&tg.initData)||'', action: action };
