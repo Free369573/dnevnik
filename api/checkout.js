@@ -27,6 +27,14 @@ export default async function handler(req, res) {
   if (!tgId) return res.status(200).json({ ok: false, error: "Не удалось определить пользователя" });
 
   try {
+  const CURS = ['RUB','EUR','USD'];
+const currency = CURS.includes(body.currency) ? body.currency : 'RUB';
+const AMOUNTS = {
+  RUB: Number(process.env.LAVA_AMOUNT || 490),
+  EUR: Number(process.env.LAVA_AMOUNT_EUR || 5.54),
+  USD: Number(process.env.LAVA_AMOUNT_USD || 5.93)
+};
+const amount = AMOUNTS[currency];
     const r = await fetch("https://gate.lava.top/api/v3/invoice", {
       method: "POST",
       headers: {
@@ -37,8 +45,8 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         email: tgId + "@dnevnik.bot",
         offerId: process.env.LAVA_OFFER_ID,
-        currency: "RUB",
-        amount: Number(process.env.LAVA_AMOUNT || 490),
+        currency: currency,
+        amount: amount,
         successful_return_url: (process.env.URL || "https://dnevnik-swart.vercel.app") + "/?paid=1"
       })
     });
