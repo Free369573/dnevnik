@@ -1105,6 +1105,7 @@ if(!tg || !tg.initData){ toast('Открой дневник внутри Telegra
 if(remHour==='' && remDays!==''){ toast('Сначала выберите время'); return; }
 try{
 var res = await api('start', { hour: remHour==='' ? 0 : remHour, minute: remMin, days: remDays });
+if(res.ok){
 if(remDays==='') toast('Напоминания отключены 💤 Дни можно вернуть в любой момент');
 else toast('Готово! Напоминание будет приходить в '+remHour+':'+pad2(remMin)+' ✨');
 }else toast(res.error || 'Не получилось — проверьте токен бота');
