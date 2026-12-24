@@ -30,20 +30,19 @@ export default async function handler(req, res) {
     const CURS = ['RUB','EUR','USD'];
     const currency = CURS.includes(req.body && req.body.currency) ? req.body.currency : 'RUB';
     const AMOUNTS = {
-   // выбор платёжного провайдера: в рублях карта или СБП, в евро/долларах карта или PayPal
+      RUB: Number(process.env.LAVA_AMOUNT || 490),
+      EUR: Number(process.env.LAVA_AMOUNT_EUR || 5.54),
+      USD: Number(process.env.LAVA_AMOUNT_USD || 5.93)
+    };
     const METHODS = {
       RUB: { card: "SMART_GLOCAL", sbp: "PAY2ME" },
       EUR: { card: "UNLIMINT", paypal: "PAYPAL" },
       USD: { card: "UNLIMINT", paypal: "PAYPAL" }
     };
     const m = (req.body && req.body.method) || "card";
-    const provider = METHODS[currency][m] || null;
-
-      RUB: Number(process.env.LAVA_AMOUNT || 490),
-      EUR: Number(process.env.LAVA_AMOUNT_EUR || 5.54),
-      USD: Number(process.env.LAVA_AMOUNT_USD || 5.93)
-    };
+    const provider = METHODS[currency][m] || METHODS[currency].card;
     const amount = AMOUNTS[currency];
+
     const r = await fetch("https://gate.lava.top/api/v3/invoice", {
       method: "POST",
       headers: {
@@ -67,7 +66,6 @@ export default async function handler(req, res) {
       console.log("LAVA create error:", r.status, JSON.stringify(j));
       return res.status(200).json({ ok: false, error: "Lava не создала счёт (" + r.status + ")" });
     }
-    // Запоминаем, чей это счёт и подарок ли он — вебхук потом разберётся
     try {
       await put("inv/" + invId, JSON.stringify({ id: tgId, name: name, gift: isGift }), { access: "private" });
     } catch (e) { console.log("map save error:", e.message); }
