@@ -42,14 +42,14 @@ input,textarea,select{font-family:inherit;color:inherit}
 .strap-band{position:absolute;inset:0;background:rgba(0,0,0,.28)}
 .strap-stitch{position:absolute;inset:12px;border:1.5px dashed rgba(201,169,97,.6)}
 .buckle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:104px;height:136px;border-radius:14px;
+  width:84px;height:110px;border-radius:14px;
   background:linear-gradient(160deg,#E8CE8F 0%,#C9A961 45%,#A9853F 100%);
   box-shadow:0 10px 24px rgba(0,0,0,.45), inset 0 2px 3px rgba(255,255,255,.5);
   display:flex;align-items:center;justify-content:center}
 .buckle:active{transform:translate(-50%,-50%) scale(.97)}
 .buckle-hole{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
   width:8px;height:8px;border-radius:50%;background:rgba(70,50,10,.55)}
-.flower{width:58px;height:44px}
+.flower{width:44px;height:44px}
 .cover-hint{position:absolute;top:calc(50% + 56px);left:16px;right:16px;text-align:center;
   color:rgba(233,213,170,.85);font-style:italic;font-size:15px;z-index:2}
 .cover-bottom{position:absolute;bottom:26px;left:16px;right:16px;text-align:center;z-index:2}
@@ -279,7 +279,7 @@ var PAL={
 };
 var L={
  ru:{welcome:'добро пожаловать',hint:'нажми на замочек, чтобы открыть',palette:'ПАЛИТРА',
-  language:'ЯЗЫК',namePh:'Твоё имя',greet:'Приветствую тебя, {n}!',
+  greet:'Приветствую тебя, {n}!',greetPlain:'Приветствую тебя!',
   tasks:'ЗАДАЧИ НА СЕГОДНЯ',none:'На сегодня задач нет',save:'Сохранить',
   notes:'ЗАМЕТКИ',newSec:'＋ Новый раздел',products:'🛒 Список продуктов',prodTitle:'СПИСОК ПРОДУКТОВ',
   prodAdd:'Добавить',prodEmpty:'Список пока пуст',
@@ -288,7 +288,7 @@ var L={
   wd:['пн','вт','ср','чт','пт','сб','вс'],
   wdf:['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье']},
  en:{welcome:'welcome',hint:'tap the lock to open',palette:'PALETTE',
-  language:'LANGUAGE',namePh:'Your name',greet:'Welcome, {n}!',
+  language:'LANGUAGE',namePh:'Your name',greet:'Welcome, {n}!',greetPlain:'Welcome!',
   tasks:"TODAY'S TASKS",none:'No tasks for today',save:'Save',
   notes:'NOTES',newSec:'＋ New section',products:'🛒 Shopping list',prodTitle:'SHOPPING LIST',
   prodAdd:'Add',prodEmpty:'The list is empty',
@@ -297,7 +297,7 @@ var L={
   wd:['Mo','Tu','We','Th','Fr','Sa','Su'],
   wdf:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']},
  de:{welcome:'willkommen',hint:'tippe auf das Schloss, um zu öffnen',palette:'PALETTE',
-  language:'SPRACHE',namePh:'Dein Name',greet:'Ich begrüße dich, {n}!',
+  language:'SPRACHE',namePh:'Dein Name',greet:'Ich begrüße dich, {n}!',greetPlain:'Ich begrüße dich!',
   tasks:'AUFGABEN FÜR HEUTE',none:'Heute keine Aufgaben',save:'Speichern',
   notes:'NOTIZEN',newSec:'＋ Neuer Abschnitt',products:'🛒 Einkaufsliste',prodTitle:'EINKAUFSLISTE',
   prodAdd:'Hinzufügen',prodEmpty:'Die Liste ist leer',
@@ -306,7 +306,7 @@ var L={
   wd:['Mo','Di','Mi','Do','Fr','Sa','So'],
   wdf:['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag']},
  fr:{welcome:'bienvenue',hint:'touche le fermoir pour ouvrir',palette:'PALETTE',
-  language:'LANGUE',namePh:'Ton prénom',greet:'Je te souhaite la bienvenue, {n}!',
+  language:'LANGUE',namePh:'Ton prénom',greet:'Je te souhaite la bienvenue, {n}!',greetPlain:'Je te souhaite la bienvenue!',
   tasks:'TÂCHES DU JOUR',none:"Aucune tâche aujourd'hui",save:'Enregistrer',
   notes:'NOTES',newSec:'＋ Nouvelle section',products:'🛒 Liste de courses',prodTitle:'LISTE DE COURSES',
   prodAdd:'Ajouter',prodEmpty:'La liste est vide',
@@ -371,7 +371,8 @@ function applyTexts(){
  $('lblPalette').textContent=t.palette;$('lblPalette2').textContent=t.palette;
  $('lblLang').textContent=t.language;$('lblLang2').textContent=t.language;
  $('nameInput').placeholder=t.namePh;
- $('greet').textContent=S.name?t.greet.replace('{n}',esc(S.name)):'';
+ $('nameInput').value=S.name||'';
+ $('greet').textContent=S.name?t.greet.replace('{n}',esc(S.name)):t.greetPlain;
  $('tasksTitle').textContent=t.tasks;
  $('notesTitle').textContent=t.notes;
  $('noteAdd').textContent=t.newSec;
