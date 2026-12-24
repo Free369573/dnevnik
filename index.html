@@ -1060,8 +1060,7 @@ document.getElementById('btn-pay').addEventListener('click', async function(){
   if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так мы свяжем оплату с тобой'); return; }
   toast('Создаём страницу оплаты…');
   try{
-    var r = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency()})
-    var res = await r.json();
+  var r = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency()})});
     if(res.ok && res.url) openExternal(res.url);
     else toast(res.error || 'Не получилось — попробуйте ещё раз');
   }catch(e){ toast('Сеть недоступна — попробуйте ещё раз'); }
