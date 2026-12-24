@@ -1,14 +1,59 @@
-import { list, get, put } from "@vercel/blob";
+import { get, list, put } from "@vercel/blob";
 
 const MSK = 3 * 60 * 60 * 1000;
 
+function authHeaders() {
+  return { Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}` };
+}
+
+async function fetchText(ref) {
+  let text;
+  const cands = [ref && ref.response, ref && ref.blob, ref];
+  for (const c of cands) {
+    if (c && typeof c.text === "function") { text = await c.text(); break; }
+  }
+  if (text === undefined) {
+    const u = ref && (ref.downloadUrl || ref.url);
+    const r = await fetch(u, { headers: authHeaders() });
+    text = await r.text();
+  }
+  return text;
+}
+
 async function readPaid() {
   try {
-    const { blobs } = await list({ prefix: "paid.json" });
-    if (!blobs.length) return [];
-    const r = await fetch(blobs[0].url, { headers: { Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}` } });
-    return JSON.parse(await r.text());
+    const r = await get("paid.json", { access: "private" });
+    const j = JSON.parse(await fetchText(r));
+    return Array.isArray(j) ? j : [];
   } catch (e) { console.log("PAID read error:", e.message); return []; }
+}
+
+async function readSubs() {
+  try {
+    const r = await get("subs.json", { access: "private" });
+    const j = JSON.parse(await fetchText(r));
+    return Array.isArray(j && j.subs) ? j.subs : [];
+  } catch (e) {
+    // subs.json ещё нет — один раз собираем из старых записей sub/
+    console.log("SUBS: subs.json нет — миграция из sub/");
+    try {
+      const { blobs } = await list({ prefix: "sub/" });
+      const subs = [];
+      for (const b of blobs) {
+        try {
+          const r2 = await fetch(b.url, { headers: authHeaders() });
+          subs.push(JSON.parse(await r2.text()));
+        } catch (e3) { console.log("SUBS миграция skip:", b.pathname, e3.message); }
+      }
+      if (subs.length) {
+        try {
+          await put("subs.json", JSON.stringify({ subs }), { access: "private", allowOverwrite: true });
+          console.log(`SUBS: мигрировано ${subs.length} подписок`);
+        } catch (e4) {}
+      }
+      return subs;
+    } catch (e2) { console.log("SUBS migrate error:", e2.message); return []; }
+  }
 }
 
 async function sendMsg(token, chatId, text, url) {
@@ -36,66 +81,45 @@ export default async function handler(req, res) {
   const paidMap = {};
   paid.forEach(p => { paidMap[p.id] = p; });
 
-  // --- ежедневные напоминания ---
-  let blobs = [];
-  try {
-    ({ blobs } = await list({ prefix: "sub/" }));
-  } catch (e) {
-    console.log("REMINDER list error:", e.message);
-  }
-  console.log(`REMINDER записей в хранилище: ${blobs.length}`);
+  const subs = await readSubs();
+  console.log(`REMINDER подписок: ${subs.length}`);
 
-  for (const b of blobs) {
+  const url = process.env.URL || "";
+  let subsChanged = false;
+
+  for (const s of subs) {
     try {
-      const result = await get(b.pathname, { access: "private" });
-      let text;
-      const cands = [result && result.response, result && result.blob, result];
-      for (const c of cands) {
-        if (c && typeof c.text === "function") { text = await c.text(); break; }
-      }
-      if (text === undefined) {
-        const u = (result && (result.downloadUrl || result.url)) || b.url;
-        const r3 = await fetch(u, { headers: { Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}` } });
-        text = await r3.text();
-      }
-      const s = JSON.parse(text);
-      console.log(`REMINDER запись: ${b.pathname} -> час ${s.hour}, id=${s.id}, name=${s.name}`);
       const days = typeof s.days === "string" ? s.days : "1234567";
       let wd = now.getUTCDay(); if (wd === 0) wd = 7;
-      if (days.indexOf(String(wd)) < 0) {
-      console.log(`REMINDER: у ${s.name} сегодня тихий день (${wd}) — пропускаем`);
-      continue;
-      }
+      if (days.indexOf(String(wd)) < 0) continue;
+
       const h = Number(s.hour);
       const rec = paidMap[s.id];
-
-      // подписка истекла — не напоминаем
-      if (rec && rec.until && rec.until < todayKey) {
-        console.log(`REMINDER: у ${s.name} подписка истекла (${rec.until}) — пропускаем`);
-        continue;
-      }
+      if (rec && rec.until && rec.until < todayKey) continue;
 
       if (h <= hour && s.lastSent !== todayKey) {
         const part = hour < 11 ? "Доброе утро" : hour < 17 ? "Добрый день" : "Добрый вечер";
-        const url = process.env.URL || "";
         await sendMsg(token, s.id, `${part}, ${s.name}! ✨ Пора за дневник самопрограммирования — там, где фокус, там и результат.`, url);
         console.log(`REMINDER отправка: id=${s.id}`);
-
         s.lastSent = todayKey;
-        await put(b.pathname, JSON.stringify(s), { access: "private", allowOverwrite: true });
+        subsChanged = true;
       }
     } catch (e) {
-      console.log("REMINDER ошибка чтения/отправки:", b.pathname, e.message);
+      console.log("REMINDER ошибка подписки:", s.id, e.message);
     }
   }
 
+  if (subsChanged) {
+    try { await put("subs.json", JSON.stringify({ subs }), { access: "private", allowOverwrite: true }); }
+    catch (e) { console.log("SUBS save error:", e.message); }
+  }
+
   // --- уведомления об истечении подписки ---
-  const url = process.env.URL || "";
   let paidChanged = false;
   for (const p of paid) {
     if (!p.until) continue;
     const daysLeft = Math.round((new Date(p.until + "T00:00:00Z") - new Date(todayKey + "T00:00:00Z")) / 86400000);
-    if (daysLeft < 0) continue; // уже истекла — доступ закрыт, напоминать не о чем
+    if (daysLeft < 0) continue;
 
     let msg = null;
     if (daysLeft === 14 && !p.warned14) {
