@@ -273,33 +273,34 @@ select{padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);backgr
  </div>
 </div>
 
-/* ---- shop ---- */
-$('shopBack').addEventListener('click',function(){show('coverView')});
-function ezhMsg(t){$('ezShopMsg').textContent=t}
-async function createEzInvoice(gift){
- if(!tge || !tge.initData){ezhMsg('Открой ежедневник внутри Telegram — так мы свяжем оплату с тобой');return}
- ezhMsg('Создаём страницу оплаты...');
- try{
-  var res=await fetch('https://dnevnik-swart.vercel.app/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tge.initData,product:'ezhe',gift:gift})});
-  var j={};try{j=await res.json()}catch(e2){}
-  if(j.ok&&j.url){ezhMsg('');openPay(j.url)}
-  else ezhMsg(j.error||'Не получилось — попробуйте ещё раз');
- }catch(e){ezhMsg('Сеть недоступна: '+(e&&e.message?e.message:e))}
-}
-$('buyEz').addEventListener('click',function(){createEzInvoice(false)});
-$('giftEz').addEventListener('click',function(){createEzInvoice(true)});
-$('ezGiftSave').addEventListener('click',async function(){
- var code=$('ezGiftCode').value.trim().toUpperCase();
- if(!code){ezhMsg('Введите код подарка');return}
- if(!tge||!tge.initData){ezhMsg('Открой ежедневник внутри Telegram');return}
- ezhMsg('Активируем код...');
- try{
-  var res=await fetch('https://dnevnik-swart.vercel.app/api/gift',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tge.initData,code:code})});
-  var j={};try{j=await res.json()}catch(e2){}
-  if(j.ok){ezhMsg('Готово! Доступ открыт до '+j.until+' ✦')}
-  else ezhMsg(j.error||'Код не принят');
- }catch(e){ezhMsg('Сеть недоступна — попробуйте ещё раз')}
-});
+<!-- SHOP -->
+<div id="shopView" class="page">
+ <div class="topbar">
+  <button class="round" id="shopBack">←</button>
+  <div class="tb-right"></div>
+ </div>
+ <div class="wrap">
+  <div class="card">
+   <div class="card-title">ЕЖЕДНЕВНИК ✦</div>
+   <div style="text-align:center;font-style:italic;color:var(--accent);font-size:16px">
+    Планировщик на 12 месяцев: календарь с праздниками, задачи с напоминаниями, заметки и разделы.
+   </div>
+   <div style="text-align:center;margin-top:12px;font-size:18px;color:var(--accent)">Доступ на 12 месяцев — 255 ₽</div>
+   <div class="pills" id="ezCurrpills" style="justify-content:center;margin-top:10px"></div>
+   <button class="gold-btn" id="buyEz">Купить ежедневник ✦</button>
+   <button class="gold-btn" id="giftEz">Купить в подарок ✦</button>
+   <div style="margin-top:14px;border-top:1px dashed var(--line);padding-top:12px">
+    <div style="font-size:14px;color:var(--accent);text-align:center;margin-bottom:8px">Активировать подарок</div>
+    <div class="new-task">
+     <input id="ezGiftCode" class="t-in" placeholder="GIFT-XXXXXXXX" style="text-transform:uppercase">
+     <button class="btn-sq" id="ezGiftSave">✓</button>
+    </div>
+   </div>
+   <div id="ezShopMsg" style="text-align:center;font-style:italic;color:var(--accent);font-size:15px;margin-top:10px;min-height:20px"></div>
+  </div>
+ </div>
+</div>
+
 <script>
 var PAL={
  navy:{c:'#1B2A4A',a:'#2E4372'},
@@ -310,6 +311,7 @@ var PAL={
 };
 var L={
  ru:{welcome:'добро пожаловать',hint:'нажми на замочек, чтобы открыть',palette:'ПАЛИТРА',
+  language:'ЯЗЫК',namePh:'Твоё имя',
   greet:'Приветствую тебя, {n}!',greetPlain:'Приветствую тебя!',
   tasks:'ЗАДАЧИ НА СЕГОДНЯ',none:'На сегодня задач нет',save:'Сохранить',
   notes:'ЗАМЕТКИ',newSec:'＋ Новый раздел',products:'🛒 Список продуктов',prodTitle:'СПИСОК ПРОДУКТОВ',
@@ -365,10 +367,6 @@ try{
     .then(function(ids){ if(ids.indexOf(ezId) !== -1) ezAccess = true; })
     .catch(function(){});
 }catch(e){}
-var PAY_EZ='https://app.lava.top/products/3a2913a9-2c3d-49ed-ac0e-3f68f04e8dd4';
-function openPay(url){
- if(tge && tge.openLink){tge.openLink(url)}else{window.open(url,'_blank')}
-}
 var view={m:null,y:null,day:null};
 function $(id){return document.getElementById(id)}
 function T(){return L[S.lang]}
@@ -376,6 +374,9 @@ function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replac
 function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function pad2(n){return ('0'+n).slice(-2)}
 function nowHM(){var d=new Date();return pad2(d.getHours())+':'+pad2(d.getMinutes())}
+function openPay(url){
+ if(tge && tge.openLink){tge.openLink(url)}else{window.open(url,'_blank')}
+}
 
 function applyPal(){
  var p=PAL[S.pal];
@@ -490,7 +491,7 @@ function shiftDay(dir){
  d.setDate(d.getDate()+dir);openDay(ymd(d));
 }
 function show(id){
-['coverView','titleView','dayView','prodView','shopView'].forEach(function(v){$(v).classList.remove('on')});
+ ['coverView','titleView','dayView','prodView','shopView'].forEach(function(v){$(v).classList.remove('on')});
  $(id).classList.add('on');
  window.scrollTo(0,0);
 }
@@ -622,14 +623,35 @@ function addProduct(){
 $('prodSave').addEventListener('click',addProduct);
 $('prodText').addEventListener('keydown',function(e){if(e.key==='Enter')addProduct()});
 $('prodAdd').addEventListener('click',function(){$('prodText').focus()});
-  
+
 /* ---- shop ---- */
 $('shopBack').addEventListener('click',function(){show('coverView')});
-$('buyEz').addEventListener('click',function(){
- var url=PAY_EZ;
- if(ezId)url+=(url.indexOf('?')<0?'?':'&')+'tg='+ezId;
- openPay(url);
+function ezhMsg(t){$('ezShopMsg').textContent=t}
+async function createEzInvoice(gift){
+ if(!tge || !tge.initData){ezhMsg('Открой ежедневник внутри Telegram — так мы свяжем оплату с тобой');return}
+ ezhMsg('Создаём страницу оплаты...');
+ try{
+  var res=await fetch('https://dnevnik-swart.vercel.app/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tge.initData,product:'ezhe',gift:gift})});
+  var j={};try{j=await res.json()}catch(e2){}
+  if(j.ok&&j.url){ezhMsg('');openPay(j.url)}
+  else ezhMsg(j.error||'Не получилось — попробуйте ещё раз');
+ }catch(e){ezhMsg('Сеть недоступна: '+(e&&e.message?e.message:e))}
+}
+$('buyEz').addEventListener('click',function(){createEzInvoice(false)});
+$('giftEz').addEventListener('click',function(){createEzInvoice(true)});
+$('ezGiftSave').addEventListener('click',async function(){
+ var code=$('ezGiftCode').value.trim().toUpperCase();
+ if(!code){ezhMsg('Введите код подарка');return}
+ if(!tge||!tge.initData){ezhMsg('Открой ежедневник внутри Telegram');return}
+ ezhMsg('Активируем код...');
+ try{
+  var res=await fetch('https://dnevnik-swart.vercel.app/api/gift',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tge.initData,code:code})});
+  var j={};try{j=await res.json()}catch(e2){}
+  if(j.ok){ezhMsg('Готово! Доступ открыт до '+j.until+' ✦')}
+  else ezhMsg(j.error||'Код не принят');
+ }catch(e){ezhMsg('Сеть недоступна — попробуйте ещё раз')}
 });
+
 /* ---- init ---- */
 applyPal();renderPal();renderLang();applyTexts();
 </script>
