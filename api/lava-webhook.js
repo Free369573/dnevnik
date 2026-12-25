@@ -117,7 +117,7 @@ module.exports = async function handler(req, res) {
         body: JSON.stringify({
           chat_id: map.id,
           text: map.name + ", доступ к " + pName + " открыт ✨ Подписка на 12 месяцев — до " + pretty(until) + ". Продолжай практику!",
-          reply_markup: url ? { inline_keyboard: [[{ text: product === "ezhe" ? "✨ Мой ежедневник" : "📖 Мой дневник", web_app: { url } }]] } : undefined
+          reply_markup: url ? { inline_keyboard: [[{ text: product === "ezhe" ? "✨ Мой ежедневник" : "📖 Мой дневник", web_app: { url: product === "ezhe" ? url.replace(/\/+$/, "") + "/ezhednevnik.html" : url } }]] } : undefined
         })
       });
     }
