@@ -1197,8 +1197,8 @@ document.getElementById('btn-activate').addEventListener('click', async function
 document.getElementById('btn-donate').addEventListener('click', function(){ openExternal(DONATE_URL); });
 document.getElementById('btn-channel').addEventListener('click', function(){ openExternal(CHANNEL_URL); });
 document.getElementById('btn-ipaid').addEventListener('click', function(){
-openExternal('https://t.me/Zabota_Milana');
 toast('Спасибо! Напишите в службу заботы @Zabota_Milana — доступ откроется за пару минут');
+setTimeout(function(){ openExternal('https://t.me/Zabota_Milana'); }, 2500);
 });
 document.getElementById('btn-trial-buy').addEventListener('click', function(){ switchTab('shop'); });
 // ---- архив ----
