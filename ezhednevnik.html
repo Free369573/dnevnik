@@ -273,6 +273,24 @@ select{padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);backgr
  </div>
 </div>
 
+<!-- SHOP -->
+<div id="shopView" class="page">
+ <div class="topbar">
+  <button class="round" id="shopBack">←</button>
+  <div class="tb-right"></div>
+ </div>
+ <div class="wrap">
+  <div class="card">
+   <div class="card-title">ЕЖЕДНЕВНИК ✦</div>
+   <div style="text-align:center;font-style:italic;color:var(--accent);font-size:16px">
+    Планировщик на 12 месяцев: календарь с праздниками, задачи на каждый день с напоминаниями, заметки и разделы.
+   </div>
+   <div style="text-align:center;margin-top:12px;font-size:18px;color:var(--accent)">Доступ на 12 месяцев — 255 ₽</div>
+   <button class="gold-btn" id="buyEz">Купить ежедневник ✦</button>
+   <button class="gold-btn" id="giftEz" style="display:none">Подарить ✦</button>
+  </div>
+ </div>
+</div>
 <script>
 var PAL={
  navy:{c:'#1B2A4A',a:'#2E4372'},
@@ -338,6 +356,10 @@ try{
     .then(function(ids){ if(ids.indexOf(ezId) !== -1) ezAccess = true; })
     .catch(function(){});
 }catch(e){}
+var PAY_EZ='ВСТАВЬ_ССЫЛКУ_ИЗ_LAVA';
+function openPay(url){
+ if(tge && tge.openLink){tge.openLink(url)}else{window.open(url,'_blank')}
+}
 var view={m:null,y:null,day:null};
 function $(id){return document.getElementById(id)}
 function T(){return L[S.lang]}
@@ -401,7 +423,8 @@ function applyTexts(){
 $('cover').addEventListener('click',openTitle);
 function openTitle(){
  if(!ezAccess){
-  $('coverHint').textContent = 'ежедневник откроется после покупки — он в дневнике, раздел «Витрина» ✦';
+  $('coverHint').textContent='доступ откроется после покупки ✦';
+  show('shopView');
   return;
  }
  $('coverView').classList.remove('on');
@@ -458,7 +481,7 @@ function shiftDay(dir){
  d.setDate(d.getDate()+dir);openDay(ymd(d));
 }
 function show(id){
- ['coverView','titleView','dayView','prodView'].forEach(function(v){$(v).classList.remove('on')});
+['coverView','titleView','dayView','prodView','shopView'].forEach(function(v){$(v).classList.remove('on')});
  $(id).classList.add('on');
  window.scrollTo(0,0);
 }
@@ -590,7 +613,14 @@ function addProduct(){
 $('prodSave').addEventListener('click',addProduct);
 $('prodText').addEventListener('keydown',function(e){if(e.key==='Enter')addProduct()});
 $('prodAdd').addEventListener('click',function(){$('prodText').focus()});
-
+  
+/* ---- shop ---- */
+$('shopBack').addEventListener('click',function(){show('coverView')});
+$('buyEz').addEventListener('click',function(){
+ var url=PAY_EZ;
+ if(ezId)url+=(url.indexOf('?')<0?'?':'&')+'tg='+ezId;
+ openPay(url);
+});
 /* ---- init ---- */
 applyPal();renderPal();renderLang();applyTexts();
 </script>
