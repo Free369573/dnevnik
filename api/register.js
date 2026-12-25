@@ -1,115 +1,68 @@
-import crypto from "node:crypto";
+// api/register.js — сохраняет настройку напоминания и приветствует один раз
+const BOT_TOKEN = process.env.BOT_TOKEN || '';
+const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
+const SUPABASE_KEY = process.env.SUPABASE_KEY || '';
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type"
-};
+const GREETING = 'Привет, {NAME}! \u{1F49B} Напоминания о дневнике настраиваются в самом дневнике \u2014 выбери время, и я буду приходить.';
 
-const json = (res, code, obj) => {
-  for (const k in CORS) res.setHeader(k, CORS[k]);
-  return res.status(code).json(obj);
-};
-
-function parseUser(initData, token) {
-  if (!initData) return null;
-  const params = new URLSearchParams(initData);
-  const hash = params.get("hash");
-  params.delete("hash");
-  const pairs = [...params.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([k, v]) => `${k}=${v}`)
-    .join("\n");
-  const secret = crypto.createHmac("sha256", "WebAppData").update(token).digest();
-  const calc = crypto.createHmac("sha256", secret).update(pairs).digest("hex");
-  if (calc !== hash) return null;
-  try { return JSON.parse(params.get("user") || "null"); } catch { return null; }
+async function getRow(id) {
+  const url = SUPABASE_URL + '/rest/v1/subs?id=eq.' + id + '&select=id,name,hour,minute,days,last_sent';
+  const r = await fetch(url, { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } });
+  if (!r.ok) return null;
+  const arr = await r.json();
+  return Array.isArray(arr) && arr.length ? arr[0] : null;
 }
 
-async function sendMsg(token, chatId, text, botUrl) {
-  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text,
-      reply_markup: botUrl ? { inline_keyboard: [[{ text: "📖 Мой дневник", web_app: { url: botUrl } }]] } : undefined
-    })
+async function saveRow(id, name, hour, minute, days) {
+  const url = SUPABASE_URL + '/rest/v1/subs';
+  const payload = { id: id, name: name, hour: hour, minute: minute, days: days };
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: 'Bearer ' + SUPABASE_KEY,
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates'
+    },
+    body: JSON.stringify(payload)
+  });
+  return r.ok;
+}
+
+async function sendGreeting(chatId, name) {
+  const text = GREETING.replace('{NAME}', name || 'друг');
+  await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, text: text })
   });
 }
 
-// --- Supabase ---
-const SB_URL = process.env.SUPABASE_URL;
-const SB_KEY = process.env.SUPABASE_KEY;
-
-function sbHeaders(extra = {}) {
-  return { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json", ...extra };
-}
-
-async function sbGet(table) {
-  const r = await fetch(`${SB_URL}/rest/v1/${table}?select=*`, { headers: sbHeaders() });
-  const j = await r.json();
-  return Array.isArray(j) ? j : [];
-}
-
-async function sbUpsert(table, rows) {
-  await fetch(`${SB_URL}/rest/v1/${table}`, {
-    method: "POST",
-    headers: sbHeaders({ Prefer: "resolution=merge-duplicates" }),
-    body: JSON.stringify(rows)
-  });
-}
-
-async function saveSub(user, name, hour, minute, days) {
-  const subs = await sbGet("subs");
-  const prev = subs.find(s => s.id === user.id);
-  const entry = { id: user.id, name, hour, minute, days, ts: Date.now() };
-  // если время не менялось — сохраняем метку последней отправки, чтобы не задвоить
-  if (prev && prev.hour === hour && prev.minute === minute && prev.lastSent) entry.lastSent = prev.lastSent;
-  await sbUpsert("subs", [entry]);
-}
-
-export default async function handler(req, res) {
-  if (req.method === "OPTIONS") {
-    for (const k in CORS) res.setHeader(k, CORS[k]);
-    return res.status(204).end();
-  }
-
-  const token = process.env.BOT_TOKEN;
-  if (!token) return json(res, 500, { ok: false, error: "BOT_TOKEN не задан" });
-
-  let body = {};
-  try { body = typeof req.body === "object" && req.body !== null ? req.body : JSON.parse(req.body || "{}"); } catch {}
-  const user = parseUser(body.initData || "", token);
-  if (!user) return json(res, 401, { ok: false, error: "Открой дневник внутри Telegram — так бот узнает, кому писать" });
-
-  let me = null;
-  try { me = (await (await fetch(`https://api.telegram.org/bot${token}/getMe`)).json()).result; } catch {}
-
-  const name = user.first_name || "дорогая";
-  const hour = Number(body.hour);
-  const minute = body.minute === undefined || body.minute === "" ? 0 : Number(body.minute);
-  const timeOk = hour >= 0 && hour < 24 && minute >= 0 && minute < 60 && Number.isInteger(minute);
-  const days = typeof body.days === "string" ? body.days : "1234567";
-
-  if (body.action === "start") {
-    if (timeOk) {
-      await saveSub(user, name, hour, minute, days);
+module.exports = async function(req, res) {
+  try {
+    const b = req.body || {};
+    const id = Number(b.id);
+    if (!id || !SUPABASE_URL || !SUPABASE_KEY || !BOT_TOKEN) {
+      res.status(400).json({ ok: false, error: 'bad request' });
+      return;
     }
-    await sendMsg(token, user.id,
-      `Привет, ${name}! 💛 Напоминания о дневнике настраиваются в самом дневнике — выбери время, и я буду приходить.`);
-    return json(res, 200, { ok: true, bot: me && me.username });
+    const existing = await getRow(id);
+    const hour = Number(b.hour);
+    const minute = Number(b.minute);
+    const days = (b.days ? String(b.days) : (existing && existing.days) || '1234567');
+    const saved = await saveRow(
+      id,
+      b.name || (existing && existing.name) || '',
+      isNaN(hour) ? (existing ? existing.hour : null) : hour,
+      isNaN(minute) ? (existing ? existing.minute : null) : minute,
+      days
+    );
+    // приветствие — только когда время напоминания ещё не сохранено
+    if (saved && !(existing && existing.hour !== null && existing.hour !== undefined)) {
+      await sendGreeting(id, b.name || (existing && existing.name) || '');
+    }
+    res.status(200).json({ ok: true });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: String(e && e.message || e) });
   }
-
-  if (body.action === "check") {
-    if (!timeOk) return json(res, 400, { ok: false, error: "Сначала выберите время напоминания" });
-    await saveSub(user, name, hour, minute, days);
-    const part = hour < 11 ? "Доброе утро" : hour < 17 ? "Добрый день" : "Добрый вечер";
-    await sendMsg(token, user.id,
-      `${part}, ${name}! ✨ Пора за дневник самопрограммирования — там, где фокус, там и результат.`,
-      process.env.URL || "");
-    return json(res, 200, { ok: true, bot: me && me.username });
-  }
-
-  return json(res, 400, { ok: false, error: "Неизвестное действие" });
-}
+};
