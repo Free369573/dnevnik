@@ -275,7 +275,7 @@ select{padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);backgr
   <div class="card">
    <div class="card-title" id="prodTitle">СПИСОК ПРОДУКТОВ</div>
    <div id="prodList"></div>
-   <div class="new-task" style="margin-top:12px">
+   <div class="new-task" id="prodForm" style="display:none;margin-top:12px">
     <input id="prodText" class="t-in">
     <button class="btn-sq" id="prodSave">✓</button>
    </div>
@@ -655,13 +655,14 @@ function renderProducts(){
  });
 }
 function addProduct(){
- var v=$('prodText').value.trim();if(!v)return;
+ var v=$('prodText').value.trim();
+ if(!v){$('prodForm').style.display='none';return}
  S.products.push({t:v,done:false});save();renderProducts();
- $('prodText').value='';$('prodText').focus();
+ $('prodText').value='';$('prodForm').style.display='none';
 }
 $('prodSave').addEventListener('click',addProduct);
 $('prodText').addEventListener('keydown',function(e){if(e.key==='Enter')addProduct()});
-$('prodAdd').addEventListener('click',function(){$('prodText').focus()});
+$('prodAdd').addEventListener('click',function(){var f=$('prodForm');f.style.display='flex';$('prodText').value='';$('prodText').focus()});
 
 /* ---- shop ---- */
 $('shopBack').addEventListener('click',function(){show('coverView')});
