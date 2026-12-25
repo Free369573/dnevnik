@@ -160,6 +160,7 @@ select{padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);backgr
 #lblPalette,#lblLang{font-size:10px;letter-spacing:.3em;color:var(--gold);text-align:center;display:block;width:100%}
 .lbl{text-align:center!important;display:block!important;width:100%!important;font-size:11px;color:rgba(233,213,170,.75)}
 .lbl-dark{text-align:center!important;display:block!important;width:100%!important}
+.prod.done .chk{background:var(--gold);color:#FBF3E0}
 </style>
 </head>
 <body>
@@ -387,6 +388,7 @@ function save(){try{localStorage.setItem('ezh_v1',JSON.stringify(S))}catch(e){}}
 var S=load()||{name:'',lang:'ru',pal:'navy',tasks:{},notes:[],products:[]};
 if(!L[S.lang])S.lang='ru';
 if(!PAL[S.pal])S.pal='navy';
+if(!S.notes||Array.isArray(S.notes)){var _old=Array.isArray(S.notes)?S.notes:[];S.notes={};S.notes[ymd(new Date())]=_old}
 /* ---- доступ к ежедневнику ---- */
 var tge = window.Telegram && window.Telegram.WebApp;
 var ezId = (tge && tge.initDataUnsafe && tge.initDataUnsafe.user) ? tge.initDataUnsafe.user.id : 0;
@@ -528,6 +530,7 @@ function show(id){
 }
 
 function tasksOf(key){if(!S.tasks[key])S.tasks[key]=[];return S.tasks[key]}
+function notesOf(key){if(!S.notes[key])S.notes[key]=[];return S.notes[key]}
 
 function renderDay(){
  if(!view.day)return;
@@ -561,6 +564,7 @@ function renderDay(){
    box.appendChild(rr);
   }
  });
+ renderNotes();
 }
 function toggleRem(i){
  var list=tasksOf(view.day);
@@ -592,18 +596,20 @@ setInterval(function(){
  });
  if(ch){save();renderDay()}
 },20000);
-
-/* ---- notes ---- */
+  
+/* ---- notes (по дням) ---- */
+function notesOf(key){if(!S.notes[key])S.notes[key]=[];return S.notes[key]}
 function renderNotes(){
- var box=$('notesList');box.innerHTML='';
- S.notes.forEach(function(n,i){
+ if(!view.day)return;
+ var arr=notesOf(view.day),box=$('notesList');box.innerHTML='';
+ arr.forEach(function(n,i){
   var card=document.createElement('div');card.className='note';
   var head=document.createElement('div');head.className='note-head';
   var ti=document.createElement('div');ti.className='note-title';ti.textContent=n.title;
   ti.onclick=function(){editNoteTitle(i,card,ti)};
   var del=document.createElement('button');del.className='del';del.textContent='✕';
   del.onclick=function(){
-   if(n._armed){S.notes.splice(i,1);save();renderNotes()}
+   if(n._armed){arr.splice(i,1);save();renderNotes()}
    else{n._armed=true;save();
     var hint=document.createElement('div');hint.className='note-del-hint';hint.textContent=T().reHint;
     card.appendChild(hint);
@@ -617,14 +623,16 @@ function renderNotes(){
  });
 }
 function editNoteTitle(i,card,ti){
- var inp=document.createElement('input');inp.className='note-title-in';inp.value=S.notes[i].title;
+ var arr=notesOf(view.day);
+ var inp=document.createElement('input');inp.className='note-title-in';inp.value=arr[i].title;
  ti.replaceWith(inp);inp.focus();inp.select();
- function done(){S.notes[i].title=inp.value.trim()||S.notes[i].title;n._armed=false;save();renderNotes()}
+ function done(){arr[i].title=inp.value.trim()||arr[i].title;arr[i]._armed=false;save();renderNotes()}
  inp.addEventListener('blur',done);
  inp.addEventListener('keydown',function(e){if(e.key==='Enter')inp.blur()});
 }
 $('noteAdd').addEventListener('click',function(){
- S.notes.push({title:(S.lang==='ru'?'Раздел '+(S.notes.length+1):S.lang==='fr'?'Section '+(S.notes.length+1):S.lang==='de'?'Abschnitt '+(S.notes.length+1):'Section '+(S.notes.length+1)),text:''});
+ var arr=notesOf(view.day);
+ arr.push({title:(S.lang==='ru'?'Раздел ':'Section ')+(arr.length+1),text:''});
  save();renderNotes();
  var cards=$('notesList').querySelectorAll('.note');
  if(cards.length)cards[cards.length-1].scrollIntoView({behavior:'smooth',block:'center'});
