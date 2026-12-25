@@ -731,8 +731,8 @@ $('ezGiftSave').addEventListener('click',async function(){
 function ezOpenExt(u){ if(tge && tge.openLink) tge.openLink(u); else window.open(u,'_blank'); }
 $('ezChannelBtn').addEventListener('click',function(){ ezOpenExt('https://t.me/Got_etalon'); });
 $('ezIpaidBtn').addEventListener('click',function(){
- ezOpenExt('https://t.me/Zabota_Milana');
  ezhMsg('Спасибо! Напишите в службу заботы @Zabota_Milana — доступ откроется за пару минут');
+ setTimeout(function(){ ezOpenExt('https://t.me/Zabota_Milana'); }, 2500);
 });
 
 /* ---- init ---- */
