@@ -14,17 +14,21 @@ export default async function handler(req, res) {
       if (/^\/start/.test(msg.text)) {
         const url = process.env.URL || "";
         const photo = process.env.START_PHOTO || "";
+        const ezUrl = url ? url.replace(/\/+$/, "") + "/ezhednevnik.html" : "";
 
         const caption = `Привет, ${name}! 💛
 
-Это твой дневник самопрограммирования — пространство, где фокус становится результатом.
+Здесь тебя ждут два пространства:
+✨ Мой дневник — самопрограммирование: цели, практика, фокус.
+🗓 Ежедневник — планировщик на 12 месяцев: календарь, задачи, заметки.
 
-Внутри тебя ждут:
-✨ годовые и месячные цели,
-🌿 ежедневная практика,
-🔔 напоминания в удобный час.
+Выбирай нужное на кнопках ниже — и начнём прямо сейчас. ✦`;
 
-Нажми «Мой дневник» — и начнём прямо сейчас. ✦`;
+        // Кнопки-приложения: дневник и ежедневник, каждая на своей строке.
+        const keyboardRows = [];
+        if (url) keyboardRows.push([{ text: "📖 Мой дневник", web_app: { url: url } }]);
+        if (ezUrl) keyboardRows.push([{ text: "🗓 Ежедневник", web_app: { url: ezUrl } }]);
+        const reply_markup = keyboardRows.length ? { inline_keyboard: keyboardRows } : undefined;
 
         // С фото: красивая встреча картинкой. Без фото — обычный текст (запасной путь).
         const apiUrl = photo
@@ -32,17 +36,8 @@ export default async function handler(req, res) {
           : `https://api.telegram.org/bot${token}/sendMessage`;
 
         const payload = photo
-          ? {
-              chat_id: chatId,
-              photo: photo,
-              caption: caption,
-              reply_markup: url ? { inline_keyboard: [[{ text: "📖 Мой дневник", web_app: { url } }]] } : undefined
-            }
-          : {
-              chat_id: chatId,
-              text: caption,
-              reply_markup: url ? { inline_keyboard: [[{ text: "📖 Мой дневник", web_app: { url } }]] } : undefined
-            };
+          ? { chat_id: chatId, photo: photo, caption: caption, reply_markup: reply_markup }
+          : { chat_id: chatId, text: caption, reply_markup: reply_markup };
 
         await fetch(apiUrl, {
           method: "POST",
