@@ -1,5 +1,4 @@
 import crypto from "node:crypto";
-import { get, put } from "@vercel/blob";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -39,33 +38,35 @@ async function sendMsg(token, chatId, text, botUrl) {
   });
 }
 
-async function readSubs() {
-  try {
-    const r = await get("subs.json", { access: "private" });
-    let text;
-    const cands = [r && r.response, r && r.blob, r];
-    for (const c of cands) {
-      if (c && typeof c.text === "function") { text = await c.text(); break; }
-    }
-    if (text === undefined) {
-      const u = r && (r.downloadUrl || r.url);
-      const res = await fetch(u, { headers: { Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}` } });
-      text = await res.text();
-    }
-    const j = JSON.parse(text);
-    return Array.isArray(j && j.subs) ? j.subs : [];
-  } catch (e) { return []; }
+// --- Supabase ---
+const SB_URL = process.env.SUPABASE_URL;
+const SB_KEY = process.env.SUPABASE_KEY;
+
+function sbHeaders(extra = {}) {
+  return { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json", ...extra };
+}
+
+async function sbGet(table) {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}?select=*`, { headers: sbHeaders() });
+  const j = await r.json();
+  return Array.isArray(j) ? j : [];
+}
+
+async function sbUpsert(table, rows) {
+  await fetch(`${SB_URL}/rest/v1/${table}`, {
+    method: "POST",
+    headers: sbHeaders({ Prefer: "resolution=merge-duplicates" }),
+    body: JSON.stringify(rows)
+  });
 }
 
 async function saveSub(user, name, hour, minute, days) {
-  const subs = await readSubs();
+  const subs = await sbGet("subs");
   const prev = subs.find(s => s.id === user.id);
   const entry = { id: user.id, name, hour, minute, days, ts: Date.now() };
   // если время не менялось — сохраняем метку последней отправки, чтобы не задвоить
   if (prev && prev.hour === hour && prev.minute === minute && prev.lastSent) entry.lastSent = prev.lastSent;
-  const rest = subs.filter(s => s.id !== user.id);
-  rest.push(entry);
-  await put("subs.json", JSON.stringify({ subs: rest }), { access: "private", allowOverwrite: true });
+  await sbUpsert("subs", [entry]);
 }
 
 export default async function handler(req, res) {
