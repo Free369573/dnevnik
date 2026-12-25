@@ -273,24 +273,33 @@ select{padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);backgr
  </div>
 </div>
 
-<!-- SHOP -->
-<div id="shopView" class="page">
- <div class="topbar">
-  <button class="round" id="shopBack">←</button>
-  <div class="tb-right"></div>
- </div>
- <div class="wrap">
-  <div class="card">
-   <div class="card-title">ЕЖЕДНЕВНИК ✦</div>
-   <div style="text-align:center;font-style:italic;color:var(--accent);font-size:16px">
-    Планировщик на 12 месяцев: календарь с праздниками, задачи на каждый день с напоминаниями, заметки и разделы.
-   </div>
-   <div style="text-align:center;margin-top:12px;font-size:18px;color:var(--accent)">Доступ на 12 месяцев — 255 ₽</div>
-   <button class="gold-btn" id="buyEz">Купить ежедневник ✦</button>
-   <button class="gold-btn" id="giftEz" style="display:none">Подарить ✦</button>
-  </div>
- </div>
-</div>
+/* ---- shop ---- */
+$('shopBack').addEventListener('click',function(){show('coverView')});
+function ezhMsg(t){$('ezShopMsg').textContent=t}
+async function createEzInvoice(gift){
+ if(!tge || !tge.initData){ezhMsg('Открой ежедневник внутри Telegram — так мы свяжем оплату с тобой');return}
+ ezhMsg('Создаём страницу оплаты...');
+ try{
+  var res=await fetch('https://dnevnik-swart.vercel.app/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tge.initData,product:'ezhe',gift:gift})});
+  var j={};try{j=await res.json()}catch(e2){}
+  if(j.ok&&j.url){ezhMsg('');openPay(j.url)}
+  else ezhMsg(j.error||'Не получилось — попробуйте ещё раз');
+ }catch(e){ezhMsg('Сеть недоступна: '+(e&&e.message?e.message:e))}
+}
+$('buyEz').addEventListener('click',function(){createEzInvoice(false)});
+$('giftEz').addEventListener('click',function(){createEzInvoice(true)});
+$('ezGiftSave').addEventListener('click',async function(){
+ var code=$('ezGiftCode').value.trim().toUpperCase();
+ if(!code){ezhMsg('Введите код подарка');return}
+ if(!tge||!tge.initData){ezhMsg('Открой ежедневник внутри Telegram');return}
+ ezhMsg('Активируем код...');
+ try{
+  var res=await fetch('https://dnevnik-swart.vercel.app/api/gift',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tge.initData,code:code})});
+  var j={};try{j=await res.json()}catch(e2){}
+  if(j.ok){ezhMsg('Готово! Доступ открыт до '+j.until+' ✦')}
+  else ezhMsg(j.error||'Код не принят');
+ }catch(e){ezhMsg('Сеть недоступна — попробуйте ещё раз')}
+});
 <script>
 var PAL={
  navy:{c:'#1B2A4A',a:'#2E4372'},
