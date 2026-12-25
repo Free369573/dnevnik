@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Ежедневник</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
   --beige:#F2EBDD; --card:#FBF7EC; --gold:#C9A961; --gold-dim:#B99B55;
@@ -326,6 +327,17 @@ function save(){try{localStorage.setItem('ezh_v1',JSON.stringify(S))}catch(e){}}
 var S=load()||{name:'',lang:'ru',pal:'navy',tasks:{},notes:[],products:[]};
 if(!L[S.lang])S.lang='ru';
 if(!PAL[S.pal])S.pal='navy';
+/* ---- доступ к ежедневнику ---- */
+var tge = window.Telegram && window.Telegram.WebApp;
+var ezId = (tge && tge.initDataUnsafe && tge.initDataUnsafe.user) ? tge.initDataUnsafe.user.id : 0;
+var ezAccess = false;
+if(!tge || !tge.initData) ezAccess = true;
+try{
+  fetch('https://dnevnik-swart.vercel.app/api/paid?product=ez')
+    .then(function(r){ return r.json(); })
+    .then(function(ids){ if(ids.indexOf(ezId) !== -1) ezAccess = true; })
+    .catch(function(){});
+}catch(e){}
 var view={m:null,y:null,day:null};
 function $(id){return document.getElementById(id)}
 function T(){return L[S.lang]}
@@ -388,6 +400,10 @@ function applyTexts(){
 /* ---- cover ---- */
 $('cover').addEventListener('click',openTitle);
 function openTitle(){
+ if(!ezAccess){
+  $('coverHint').textContent = 'ежедневник откроется после покупки — он в дневнике, раздел «Витрина» ✦';
+  return;
+ }
  $('coverView').classList.remove('on');
  $('titleView').classList.add('on');
  var d=new Date();view.m=d.getMonth();view.y=d.getFullYear();
