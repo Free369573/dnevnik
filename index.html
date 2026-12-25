@@ -698,7 +698,6 @@ body.trial .trialbanner{display:block}
 <button class="navitem" data-tab="pb"><span class="dia">✦</span>Точка Б</button>
 <button class="navitem" data-tab="goals"><span class="dia">✦</span>Цели</button>
 <button class="navitem" data-tab="archive"><span class="dia">✦</span>Архив</button>
-<button class="navitem" data-tab="shop"><span class="dia">✦</span>Витрина</button>
 </div>
 </nav>
 
@@ -834,7 +833,7 @@ if(b) openSheet(b.getAttribute('data-ex'));
 // ---- вкладки ----
 var navs = document.querySelectorAll('.navitem');
 var tabs = {about:'tab-about', today:'tab-today', pb:'tab-pb', goals:'tab-goals', archive:'tab-archive', shop:'tab-shop'};
-var pageTitles = {about:'О Дневнике', today:'Ежедневная практика', pb:'Точка Б', goals:'Цели', archive:'Архив', shop:'Витрина'};
+var pageTitles = {about:'О Дневнике', today:'Ежедневная практика', pb:'Точка Б', goals:'Цели', archive:'Архив'};
 function switchTab(name){
 flushPending(false);
 if(!hasAccess && name!=='about' && name!=='shop' && name!=='today') name = 'shop';
