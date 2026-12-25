@@ -1154,6 +1154,48 @@ document.getElementById('btn-gift').addEventListener('click', async function(){
     else toast(j.error || 'Не получилось — попробуйте ещё раз');
   }catch(e){ toast('Сеть недоступна: ' + (e && e.message ? e.message : e)); }
 });
+  // ---- ежедневник ----
+function refreshEz(){
+  var payEz = document.getElementById('btn-pay-ez');
+  var giftEz = document.getElementById('btn-gift-ez');
+  var openEz = document.getElementById('btn-open-ez');
+  if(!payEz) return;
+  if(ezAccess){
+    payEz.style.display = 'none';
+    giftEz.style.display = 'none';
+    openEz.style.display = 'block';
+  }else{
+    payEz.style.display = 'block';
+    giftEz.style.display = 'block';
+    openEz.style.display = 'none';
+  }
+}
+document.getElementById('btn-pay-ez').addEventListener('click', async function(){
+  if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так мы свяжем оплату с тобой'); return; }
+  toast('Создаём страницу оплаты…');
+  try{
+    var res = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency(), method: window.__payMethod(), product: 'ez'})});
+    var j = {};
+    try{ j = await res.json(); }catch(e2){}
+    if(j.ok && j.url) openExternal(j.url);
+    else toast(j.error || 'Не получилось — попробуйте ещё раз');
+  }catch(e){ toast('Сеть недоступна: ' + (e && e.message ? e.message : e)); }
+});
+document.getElementById('btn-gift-ez').addEventListener('click', async function(){
+  if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так мы свяжем оплату с тобой'); return; }
+  toast('Создаём страницу подарка…');
+  try{
+    var res = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency(), method: window.__payMethod(), product: 'ez', gift: true})});
+    var j = {};
+    try{ j = await res.json(); }catch(e2){}
+    if(j.ok && j.url) openExternal(j.url);
+    else toast(j.error || 'Не получилось — попробуйте ещё раз');
+  }catch(e){ toast('Сеть недоступна: ' + (e && e.message ? e.message : e)); }
+});
+document.getElementById('btn-open-ez').addEventListener('click', function(){
+  window.location.href = 'ezhednevnik.html';
+});
+refreshEz();
   // ---- выбор способа оплаты ----
 var PAY_METHODS = {
   RUB: [{id:'card', label:'Карта'},{id:'sbp', label:'СБП'}],
