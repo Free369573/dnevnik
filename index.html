@@ -1264,6 +1264,20 @@ window.__payCurrency = function(){ return cur; };
   p.addEventListener('change', upd);
   upd();
 })();
+/* ---- сворачивание клавиатуры ---- */
+(function(){
+  function hideKb(){
+    var a=document.activeElement;
+    if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.blur)a.blur();
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter')hideKb();
+  });
+  document.addEventListener('touchstart',function(e){
+    var t=e.target;
+    if(t&&t.tagName!=='INPUT'&&t.tagName!=='TEXTAREA')hideKb();
+  },{passive:true});
+})();
 </script>
 </body>
 </html>
