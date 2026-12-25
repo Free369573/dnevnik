@@ -15,11 +15,15 @@ async function sbGet(table) {
 }
 
 async function sbUpsert(table, rows) {
-  await fetch(`${SB_URL}/rest/v1/${table}`, {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}`, {
     method: "POST",
     headers: sbHeaders({ Prefer: "resolution=merge-duplicates" }),
     body: JSON.stringify(rows)
   });
+  if (!r.ok) {
+    const t = await r.text();
+    console.log(`SB upsert ${table} ошибка ${r.status}: ${t}`);
+  }
 }
 
 async function sendMsg(token, chatId, text, url) {
@@ -63,11 +67,11 @@ export default async function handler(req, res) {
       const rec = paidMap[s.id];
       if (rec && rec.until && rec.until < todayKey) continue;
 
-      if (h <= hour && s.lastSent !== todayKey) {
+      if (h <= hour && s.last_sent !== todayKey) {
         const part = hour < 11 ? "Доброе утро" : hour < 17 ? "Добрый день" : "Добрый вечер";
         await sendMsg(token, s.id, `${part}, ${s.name}! ✨ Пора за дневник самопрограммирования — там, где фокус, там и результат.`, url);
         console.log(`REMINDER отправка: id=${s.id}`);
-        s.lastSent = todayKey;
+        s.last_sent = todayKey;
         changedSubs.push(s);
       }
     } catch (e) {
