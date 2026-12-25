@@ -321,6 +321,10 @@ select{padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);backgr
    </div>
    <div id="ezShopMsg" style="text-align:center;font-style:italic;color:var(--accent);font-size:15px;margin-top:10px;min-height:20px"></div>
   </div>
+  <div class="card">
+   <button class="gold-btn" id="ezChannelBtn">Tg-канал ЭТАЛОН ✦</button>
+   <button class="gold-btn" id="ezIpaidBtn" style="margin-top:10px">Я оплатил(а) ✦</button>
+  </div>
  </div>
 </div>
 
@@ -721,6 +725,14 @@ $('ezGiftSave').addEventListener('click',async function(){
   }
   else ezhMsg(j.error||'Код не принят');
  }catch(e){ezhMsg('Сеть недоступна — попробуйте ещё раз')}
+});
+
+/* ---- канал и служба заботы ---- */
+function ezOpenExt(u){ if(tge && tge.openLink) tge.openLink(u); else window.open(u,'_blank'); }
+$('ezChannelBtn').addEventListener('click',function(){ ezOpenExt('https://t.me/Got_etalon'); });
+$('ezIpaidBtn').addEventListener('click',function(){
+ ezOpenExt('https://t.me/Zabota_Milana');
+ ezhMsg('Спасибо! Напишите в службу заботы @Zabota_Milana — доступ откроется за пару минут');
 });
 
 /* ---- init ---- */
