@@ -1174,7 +1174,7 @@ document.getElementById('btn-pay-ez').addEventListener('click', async function()
   if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так мы свяжем оплату с тобой'); return; }
   toast('Создаём страницу оплаты…');
   try{
-    var res = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency(), method: window.__payMethod(), product: 'ez'})});
+    var res = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency(), method: window.__payMethod(), product: 'ezhe'})});
     var j = {};
     try{ j = await res.json(); }catch(e2){}
     if(j.ok && j.url) openExternal(j.url);
@@ -1185,7 +1185,7 @@ document.getElementById('btn-gift-ez').addEventListener('click', async function(
   if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так мы свяжем оплату с тобой'); return; }
   toast('Создаём страницу подарка…');
   try{
-    var res = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency(), method: window.__payMethod(), product: 'ez', gift: true})});
+    var res = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency(), method: window.__payMethod(), product: 'ezhe', gift: true})});
     var j = {};
     try{ j = await res.json(); }catch(e2){}
     if(j.ok && j.url) openExternal(j.url);
