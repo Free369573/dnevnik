@@ -676,16 +676,8 @@ body.trial .trialbanner{display:block}
     <button type="button" class="pill mini" id="btn-activate">Активировать</button>
   </div>
 </div>
-<div class="card" style="border-color:var(--gold)">
-<h3>ЕЖЕДНЕВНИК ✦</h3>
-<p class="note">Планировщик на 12 месяцев: календарь с праздниками, задачи на каждый день с напоминаниями, заметки и разделы. Открывается здесь же, внутри приложения.</p>
-<p class="note" style="margin-top:6px">Доступ на 12 месяцев — 255 ₽</p>
-<button class="btn gold" id="btn-pay-ez" style="width:100%">Купить ежедневник ✦</button>
-<button class="btn small gold" id="btn-gift-ez" style="width:100%">Подарить ежедневник ✦</button>
-<button class="btn small gold" id="btn-open-ez" style="width:100%; display:none">Открыть ежедневник ✦</button>
-</div>
 <button class="btn gold" id="btn-donate">Благодарность Анне ♥</button>
-<button class="btn gold" id="btn-channel">Наш канал ✦</button>
+<button class="btn gold" id="btn-channel">Tg-канал ЭТАЛОН ✦</button>
 <button class="btn small gold" id="btn-ipaid" style="width:100%">Я оплатил(а) ✦</button>
 </section>
 </div>
@@ -1154,48 +1146,6 @@ document.getElementById('btn-gift').addEventListener('click', async function(){
     else toast(j.error || 'Не получилось — попробуйте ещё раз');
   }catch(e){ toast('Сеть недоступна: ' + (e && e.message ? e.message : e)); }
 });
-  // ---- ежедневник ----
-function refreshEz(){
-  var payEz = document.getElementById('btn-pay-ez');
-  var giftEz = document.getElementById('btn-gift-ez');
-  var openEz = document.getElementById('btn-open-ez');
-  if(!payEz) return;
-  if(ezAccess){
-    payEz.style.display = 'none';
-    giftEz.style.display = 'none';
-    openEz.style.display = 'block';
-  }else{
-    payEz.style.display = 'block';
-    giftEz.style.display = 'block';
-    openEz.style.display = 'none';
-  }
-}
-document.getElementById('btn-pay-ez').addEventListener('click', async function(){
-  if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так мы свяжем оплату с тобой'); return; }
-  toast('Создаём страницу оплаты…');
-  try{
-    var res = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency(), method: window.__payMethod(), product: 'ezhe'})});
-    var j = {};
-    try{ j = await res.json(); }catch(e2){}
-    if(j.ok && j.url) openExternal(j.url);
-    else toast(j.error || 'Не получилось — попробуйте ещё раз');
-  }catch(e){ toast('Сеть недоступна: ' + (e && e.message ? e.message : e)); }
-});
-document.getElementById('btn-gift-ez').addEventListener('click', async function(){
-  if(!tg || !tg.initData){ toast('Открой дневник внутри Telegram — так мы свяжем оплату с тобой'); return; }
-  toast('Создаём страницу подарка…');
-  try{
-    var res = await fetch('https://dnevnik-swart.vercel.app/api/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({initData: tg.initData, currency: window.__payCurrency(), method: window.__payMethod(), product: 'ezhe', gift: true})});
-    var j = {};
-    try{ j = await res.json(); }catch(e2){}
-    if(j.ok && j.url) openExternal(j.url);
-    else toast(j.error || 'Не получилось — попробуйте ещё раз');
-  }catch(e){ toast('Сеть недоступна: ' + (e && e.message ? e.message : e)); }
-});
-document.getElementById('btn-open-ez').addEventListener('click', function(){
-  window.location.href = 'ezhednevnik.html';
-});
-refreshEz();
   // ---- выбор способа оплаты ----
 var PAY_METHODS = {
   RUB: [{id:'card', label:'Карта'},{id:'sbp', label:'СБП'}],
@@ -1247,7 +1197,8 @@ document.getElementById('btn-activate').addEventListener('click', async function
 document.getElementById('btn-donate').addEventListener('click', function(){ openExternal(DONATE_URL); });
 document.getElementById('btn-channel').addEventListener('click', function(){ openExternal(CHANNEL_URL); });
 document.getElementById('btn-ipaid').addEventListener('click', function(){
-toast('Спасибо! Напиши Анне в личку — активирую доступ в течение пары минут 💛');
+openExternal('https://t.me/Zabota_Milana');
+toast('Спасибо! Напишите в службу заботы @Zabota_Milana — доступ откроется за пару минут');
 });
 document.getElementById('btn-trial-buy').addEventListener('click', function(){ switchTab('shop'); });
 // ---- архив ----
