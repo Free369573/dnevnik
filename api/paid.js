@@ -24,6 +24,9 @@ export default async function handler(req, res) {
   const now = new Date(Date.now() + 3 * 60 * 60 * 1000); // Москва
   const todayKey = now.toISOString().slice(0, 10);
 
+  // product=ez — ежедневник (поле untilEz), по умолчанию — дневник (поле until)
+  const product = req.query.product === "ez" ? "ez" : "diary";
+
   // Добавление / продление доступа — только с секретным токеном
   if (req.query.token === process.env.ADMIN_TOKEN && req.query.action === "add") {
     const id = Number(req.query.id);
@@ -32,14 +35,24 @@ export default async function handler(req, res) {
     const name = req.query.name || "клиентка";
     const until = new Date(Date.now() + 3 * 60 * 60 * 1000 + days * 86400000).toISOString().slice(0, 10);
     try {
-      // upsert сам заменяет старую запись того же id — продление = замена
-      await sbUpsert("paid", [{ id, name, until, warned14: false, warned3: false, warned0: false }]);
+      // upsert заменяет только переданные поля: until у дневника не сотрёт untilEz и наоборот
+      const row = { id, name };
+      if (product === "ez") {
+        row.untilEz = until;
+      } else {
+        row.until = until;
+        row.warned14 = false;
+        row.warned3 = false;
+        row.warned0 = false;
+      }
+      await sbUpsert("paid", [row]);
       res.status(200).end(`Готово: ${name} (id ${id}) — доступ до ${until}`);
     } catch (e) { res.status(500).end("ошибка записи: " + e.message); }
     return;
   }
 
-  // Дневнику отдаём только активные id — без имён и дат
+  // Отдаём только активные id — без имён и дат
   const paid = await sbGet("paid");
-  res.status(200).json(paid.filter(p => p.until >= todayKey).map(p => p.id));
+  const field = product === "ez" ? "untilEz" : "until";
+  res.status(200).json(paid.filter(p => (p[field] || "") >= todayKey).map(p => p.id));
 }
