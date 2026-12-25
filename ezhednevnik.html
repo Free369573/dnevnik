@@ -20,6 +20,12 @@ input,textarea,select{font-family:inherit;color:inherit}
 .page{display:none;min-height:100vh}
 .page.on{display:block}
 
+/* ---------- SHOP PILLS ---------- */
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pill{border:1px solid var(--gold);color:var(--accent);background:transparent;border-radius:22px;font-family:Georgia,'Times New Roman',serif;font-size:15px;padding:8px 16px}
+.pill.on{background:var(--accent);color:#F6EFE4;border-color:var(--accent)}
+.ezhint{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+
 /* ---------- COVER ---------- */
 .cover{position:relative;margin:20px auto;width:min(92vw,560px);height:calc(100vh - 40px);
   max-height:940px;min-height:560px;border-radius:28px;overflow:hidden;cursor:pointer;
@@ -276,7 +282,7 @@ select{padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);backgr
 <!-- SHOP -->
 <div id="shopView" class="page">
  <div class="topbar">
-  <button class="round" id="shopBack">←</button>
+  <button class="round" id="shopBack">&larr;</button>
   <div class="tb-right"></div>
  </div>
  <div class="wrap">
@@ -285,13 +291,30 @@ select{padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);backgr
    <div style="text-align:center;font-style:italic;color:var(--accent);font-size:16px">
     Планировщик на 12 месяцев: календарь с праздниками, задачи с напоминаниями, заметки и разделы.
    </div>
-   <div style="text-align:center;margin-top:12px;font-size:18px;color:var(--accent)">Доступ на 12 месяцев — 255 ₽</div>
-   <div class="pills" id="ezCurrpills" style="justify-content:center;margin-top:10px"></div>
-   <button class="gold-btn" id="buyEz">Купить ежедневник ✦</button>
+   <div style="text-align:center;margin-top:12px;font-size:18px;color:var(--accent)">Доступ на 12 месяцев &mdash; 255 ₽</div>
+   <div class="pills" id="ezCurrpills" style="justify-content:center;margin-top:10px">
+    <button type="button" class="pill on" data-c="RUB">255 ₽</button>
+    <button type="button" class="pill" data-c="EUR">2.88 €</button>
+    <button type="button" class="pill" data-c="USD">3.09 $</button>
+   </div>
+   <div class="pills" id="ezMethodpills" style="justify-content:center;margin-top:8px"></div>
+   <div class="note" style="text-align:center">Рубли &mdash; карта или СБП. Евро и доллары &mdash; международная карта или PayPal.</div>
+   <button class="gold-btn" id="buyEz">Оплатить доступ ✦</button>
+   <div style="margin:12px 4px 0;font-size:13px;text-align:left">
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0">
+     <input type="checkbox" id="ezConsentOffer" style="margin-top:4px;accent-color:var(--pal)">
+     <span>Принимаю условия <a href="https://dnevnik-swart.vercel.app/oferta.html" style="color:var(--accent)">оферты</a> на подписку «Ежедневник»</span>
+    </label>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0">
+     <input type="checkbox" id="ezConsentPolicy" style="margin-top:4px;accent-color:var(--pal)">
+     <span>Даю согласие на обработку персональных данных согласно <a href="https://dnevnik-swart.vercel.app/policy.html" style="color:var(--accent)">политике конфиденциальности</a></span>
+    </label>
+   </div>
    <button class="gold-btn" id="giftEz">Купить в подарок ✦</button>
-   <div style="margin-top:14px;border-top:1px dashed var(--line);padding-top:12px">
-    <div style="font-size:14px;color:var(--accent);text-align:center;margin-bottom:8px">Активировать подарок</div>
-    <div class="new-task">
+   <div class="ezhint">
+    <div style="font-size:15px;color:var(--accent);text-align:center;margin-bottom:6px"><b>Активировать подарок</b></div>
+    <div class="note" style="text-align:center">Введите код из сообщения &mdash; и доступ откроется на 12 месяцев.</div>
+    <div class="new-task" style="margin-top:8px">
      <input id="ezGiftCode" class="t-in" placeholder="GIFT-XXXXXXXX" style="text-transform:uppercase">
      <button class="btn-sq" id="ezGiftSave">✓</button>
     </div>
@@ -627,11 +650,45 @@ $('prodAdd').addEventListener('click',function(){$('prodText').focus()});
 /* ---- shop ---- */
 $('shopBack').addEventListener('click',function(){show('coverView')});
 function ezhMsg(t){$('ezShopMsg').textContent=t}
+var ezCur='RUB';
+try{
+ var ezLc=(tge&&tge.initDataUnsafe&&tge.initDataUnsafe.user&&tge.initDataUnsafe.user.language_code)||'ru';
+ if(ezLc&&ezLc.indexOf('ru')!==0)ezCur='EUR';
+}catch(e){}
+var ezPills=document.querySelectorAll('#ezCurrpills .pill');
+ezPills.forEach(function(p){
+ if(p.getAttribute('data-c')===ezCur)p.classList.add('on');else p.classList.remove('on');
+ p.addEventListener('click',function(){
+  ezCur=p.getAttribute('data-c');
+  ezPills.forEach(function(x){x.classList.toggle('on',x===p)});
+  renderEzMethods();
+ });
+});
+var EZ_METHODS={
+ RUB:[{id:'card',label:'Карта'},{id:'sbp',label:'СБП'}],
+ EUR:[{id:'card',label:'Карта'},{id:'paypal',label:'PayPal'}],
+ USD:[{id:'card',label:'Карта'},{id:'paypal',label:'PayPal'}]
+};
+var ezMethod='card';
+function renderEzMethods(){
+ var box=$('ezMethodpills');if(!box)return;
+ var opts=EZ_METHODS[ezCur]||EZ_METHODS.RUB;
+ if(!opts.some(function(o){return o.id===ezMethod}))ezMethod='card';
+ box.innerHTML='';
+ opts.forEach(function(m){
+  var b=document.createElement('button');b.type='button';
+  b.className='pill'+(m.id===ezMethod?' on':'');
+  b.textContent=m.label;
+  b.addEventListener('click',function(){ezMethod=m.id;renderEzMethods()});
+  box.appendChild(b);
+ });
+}
+renderEzMethods();
 async function createEzInvoice(gift){
- if(!tge || !tge.initData){ezhMsg('Открой ежедневник внутри Telegram — так мы свяжем оплату с тобой');return}
+ if(!tge||!tge.initData){ezhMsg('Открой ежедневник внутри Telegram — так мы свяжем оплату с тобой');return}
  ezhMsg('Создаём страницу оплаты...');
  try{
-  var res=await fetch('https://dnevnik-swart.vercel.app/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tge.initData,product:'ezhe',gift:gift})});
+  var res=await fetch('https://dnevnik-swart.vercel.app/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tge.initData,product:'ezhe',currency:ezCur,method:ezMethod,gift:gift})});
   var j={};try{j=await res.json()}catch(e2){}
   if(j.ok&&j.url){ezhMsg('');openPay(j.url)}
   else ezhMsg(j.error||'Не получилось — попробуйте ещё раз');
@@ -639,6 +696,15 @@ async function createEzInvoice(gift){
 }
 $('buyEz').addEventListener('click',function(){createEzInvoice(false)});
 $('giftEz').addEventListener('click',function(){createEzInvoice(true)});
+function ezConsentUpd(){
+ var ok=$('ezConsentOffer').checked&&$('ezConsentPolicy').checked;
+ ['buyEz','giftEz'].forEach(function(id){
+  var b=$(id);if(b){b.disabled=!ok;b.style.opacity=ok?'1':'0.45'}
+ });
+}
+$('ezConsentOffer').addEventListener('change',ezConsentUpd);
+$('ezConsentPolicy').addEventListener('change',ezConsentUpd);
+ezConsentUpd();
 $('ezGiftSave').addEventListener('click',async function(){
  var code=$('ezGiftCode').value.trim().toUpperCase();
  if(!code){ezhMsg('Введите код подарка');return}
@@ -647,7 +713,12 @@ $('ezGiftSave').addEventListener('click',async function(){
  try{
   var res=await fetch('https://dnevnik-swart.vercel.app/api/gift',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tge.initData,code:code})});
   var j={};try{j=await res.json()}catch(e2){}
-  if(j.ok){ezhMsg('Готово! Доступ открыт до '+j.until+' ✦')}
+  if(j.ok){
+   ezAccess=true;
+   ezhMsg('');
+   $('coverHint').textContent='добро пожаловать ✦';
+   show('coverView');
+  }
   else ezhMsg(j.error||'Код не принят');
  }catch(e){ezhMsg('Сеть недоступна — попробуйте ещё раз')}
 });
