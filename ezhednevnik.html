@@ -161,6 +161,13 @@ select{padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);backgr
 .lbl{text-align:center!important;display:block!important;width:100%!important;font-size:11px;color:rgba(233,213,170,.75)}
 .lbl-dark{text-align:center!important;display:block!important;width:100%!important}
 .prod.done .chk{background:var(--gold);color:#FBF3E0}
+.gal-banner{display:block;width:100%;border-radius:18px;border:1.5px solid var(--line);box-shadow:0 8px 22px rgba(90,60,20,.12)}
+.gal-scroller{display:flex;gap:12px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+.gal-scroller::-webkit-scrollbar{display:none}
+.gal-item{flex:0 0 62%;max-width:250px}
+.gal-shot{width:100%;display:block;border-radius:18px;border:1.5px solid var(--line);box-shadow:0 8px 22px rgba(90,60,20,.12)}
+.gal-cap{text-align:center;font-size:13px;color:var(--accent);font-style:italic;margin-top:6px}
+.demo-badge{position:absolute;top:18px;left:18px;z-index:5;background:var(--gold);color:#2E2410;font-size:12px;letter-spacing:.2em;padding:7px 14px;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.3);display:none}
 </style>
 </head>
 <body>
@@ -169,6 +176,7 @@ select{padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);backgr
 <div id="coverView" class="page on">
  <div class="cover" id="cover">
   <div class="cover-frame"></div><div class="cover-frame2"></div>
+  <div class="demo-badge" id="demoBadge">ДЕМО</div>
   <div class="cover-top">
    <div class="cover-title ls-t">ЕЖЕДНЕВНИК</div>
    <div class="cover-sub ls-s" id="coverSub">добро пожаловать</div>
@@ -291,6 +299,17 @@ select{padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);backgr
   <div class="tb-right"></div>
  </div>
  <div class="wrap">
+  <img class="gal-banner" src="shot-banner.png" alt="Ежедневник — цифровой планировщик">
+<div class="card">
+ <div class="card-title">ЧТО ВНУТРИ ✦</div>
+ <div class="gal-scroller">
+  <div class="gal-item"><img class="gal-shot" src="shot-cover.png" alt="Обложка"><div class="gal-cap">обложка с замочком</div></div>
+  <div class="gal-item"><img class="gal-shot" src="shot-cal.png" alt="Календарь"><div class="gal-cap">календарь на год</div></div>
+  <div class="gal-item"><img class="gal-shot" src="shot-day.png" alt="Задачи и заметки"><div class="gal-cap">задачи и заметки</div></div>
+  <div class="gal-item"><img class="gal-shot" src="shot-prod.png" alt="Список продуктов"><div class="gal-cap">список продуктов</div></div>
+ </div>
+ <button class="gold-btn" id="ezDemoBtn">Посмотреть демо ✦</button>
+</div>
   <div class="card">
    <div class="card-title">ЕЖЕДНЕВНИК ✦</div>
    <div style="text-align:center;font-style:italic;color:var(--accent);font-size:16px">
@@ -384,7 +403,7 @@ var HOLY={'01-01':1,'01-02':1,'01-03':1,'01-04':1,'01-05':1,'01-06':1,'01-07':1,
  '02-23':1,'03-08':1,'05-01':1,'05-09':1,'06-12':1,'11-04':1};
 
 function load(){try{var s=localStorage.getItem('ezh_v1');return s?JSON.parse(s):null}catch(e){return null}}
-function save(){try{localStorage.setItem('ezh_v1',JSON.stringify(S))}catch(e){}}
+function save(){if(window.__demo)return;try{localStorage.setItem('ezh_v1',JSON.stringify(S))}catch(e){}}
 var S=load()||{name:'',lang:'ru',pal:'navy',tasks:{},notes:[],products:[]};
 if(!L[S.lang])S.lang='ru';
 if(!PAL[S.pal])S.pal='navy';
@@ -401,6 +420,36 @@ try{
     .catch(function(){});
 }catch(e){}
 var view={m:null,y:null,day:null};
+/* ---- демо-режим ---- */
+var __demo=false,__demoS=null,__realS=null;
+function demoStart(){
+ if(__demoS)return;
+ var k=ymd(new Date());
+ __realS=S;
+ __demoS={name:'Анна',lang:S.lang,pal:S.pal,tasks:{},notes:{},products:[
+  {t:'Хлеб',done:false},{t:'Мука',done:false},{t:'Свекла',done:false},{t:'Картофель',done:false}
+ ]};
+ __demoS.tasks[k]=[
+  {t:'Ходьба',time:'09:00',done:false},
+  {t:'Сессия Таня П.',time:'13:00',done:false},
+  {t:'Эфир в Zoom',time:'16:00',done:false}
+ ];
+ __demoS.notes[k]=[{title:'Раздел 1',text:'Идеи для эфира:\nПроявленность'}];
+ S=__demoS;__demo=true;window.__demo=true;
+ applyPal();renderPal();renderLang();applyTexts();
+ show('coverView');
+ $('coverHint').textContent='демо — изменения не сохранятся ✦';
+ $('demoBadge').style.display='block';
+}
+function demoStop(){
+ if(!__demoS)return;
+ __demoS=null;S=__realS;__realS=null;
+ __demo=false;window.__demo=false;
+ applyPal();renderPal();renderLang();applyTexts();
+ $('demoBadge').style.display='none';
+ $('ezShopMsg').textContent='Демо закрыто — данные в реальном ежедневнике не тронуты ✦';
+ show('shopView');
+}
 function $(id){return document.getElementById(id)}
 function T(){return L[S.lang]}
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
@@ -465,7 +514,7 @@ function applyTexts(){
 /* ---- cover ---- */
 $('cover').addEventListener('click',openTitle);
 function openTitle(){
- if(!ezAccess){
+ if(!ezAccess&&!__demo){
   $('coverHint').textContent='доступ откроется после покупки ✦';
   show('shopView');
   return;
@@ -478,7 +527,7 @@ function openTitle(){
 }
 
 /* ---- title ---- */
-$('titleClose').addEventListener('click',function(){show('coverView')});
+$('titleClose').addEventListener('click',function(){if(__demo){demoStop();return}show('coverView')});
 $('nameInput').addEventListener('input',function(){S.name=this.value;save();applyTexts()});
 
 function renderCalendar(){
@@ -666,6 +715,7 @@ $('prodAdd').addEventListener('click',function(){var f=$('prodForm');f.style.dis
 
 /* ---- shop ---- */
 $('shopBack').addEventListener('click',function(){show('coverView')});
+$('ezDemoBtn').addEventListener('click',demoStart);
 function ezhMsg(t){$('ezShopMsg').textContent=t}
 var ezCur='RUB';
 try{
