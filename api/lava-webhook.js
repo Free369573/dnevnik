@@ -1,35 +1,35 @@
-const { get, put } = require("@vercel/blob");
 const crypto = require("crypto");
 
 const CHAT_ID = '8944883118';
 const SECRET = 'lava-dnevnik-2026';
 const MSK = 3 * 60 * 60 * 1000;
 
-async function readBlobText(pathname) {
-  try {
-    const r = await get(pathname, { access: "private" });
-    let text;
-    const cands = [r && r.response, r && r.blob, r];
-    for (const c of cands) { if (c && typeof c.text === "function") { text = await c.text(); break; } }
-    if (text === undefined) {
-      const u = (r && (r.downloadUrl || r.url)) || "";
-      if (u) {
-        const r3 = await fetch(u, { headers: { Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}` } });
-        text = await r3.text();
-      }
-    }
-    return text || null;
-  } catch (e) { return null; }
+// --- Supabase ---
+const SB_URL = process.env.SUPABASE_URL;
+const SB_KEY = process.env.SUPABASE_KEY;
+
+function sbHeaders(extra = {}) {
+  return { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json", ...extra };
 }
 
-async function readPaid() {
-  const t = await readBlobText("paid.json");
-  if (!t) return [];
-  try { return JSON.parse(t); } catch (e) { return []; }
+async function sbGet(table) {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}?select=*`, { headers: sbHeaders() });
+  const j = await r.json();
+  return Array.isArray(j) ? j : [];
 }
 
-async function putJson(pathname, obj) {
-  await put(pathname, JSON.stringify(obj), { access: "private", allowOverwrite: true });
+async function sbWhere(table, query) {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}?${query}`, { headers: sbHeaders() });
+  const j = await r.json();
+  return Array.isArray(j) ? j : [];
+}
+
+async function sbUpsert(table, rows) {
+  await fetch(`${SB_URL}/rest/v1/${table}`, {
+    method: "POST",
+    headers: sbHeaders({ Prefer: "resolution=merge-duplicates" }),
+    body: JSON.stringify(rows)
+  });
 }
 
 async function notify(text) {
@@ -61,8 +61,10 @@ module.exports = async function handler(req, res) {
       const invId = String(body.contractId || body.invoiceId || body.id || "");
 
       let map = null;
-      const mapText = invId ? await readBlobText("inv/" + invId) : null;
-      try { map = mapText ? JSON.parse(mapText) : null; } catch (e) {}
+      if (invId) {
+        const rows = await sbWhere("invoices", "id=eq." + encodeURIComponent(invId));
+        map = rows.length ? rows[0].data : null;
+      }
 
       if (!map) {
         // единственное сообщение Анне: деньги пришли, а автоматика не нашла счёт
@@ -76,11 +78,11 @@ module.exports = async function handler(req, res) {
         let code = map.giftCode;
         if (!code) {
           code = "GIFT-" + crypto.randomBytes(4).toString("hex").toUpperCase();
-          await putJson("inv/" + invId, { id: map.id, name: map.name, gift: true, giftCode: code });
+          await sbUpsert("invoices", [{ id: invId, data: { id: map.id, name: map.name, gift: true, giftCode: code } }]);
         }
-        await putJson("gifts/" + code, {
+        await sbUpsert("gifts", [{ code: code, data: {
           code: code, invoiceId: invId, buyerId: map.id, buyerName: map.name, activated: false
-        });
+        } }]);
         await fetch("https://api.telegram.org/bot" + process.env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -93,15 +95,14 @@ module.exports = async function handler(req, res) {
 
       // --- обычная покупка: открываем доступ ---
       const until = endPlus12(Date.now());
-      const paid = await readPaid();
+      const paid = await sbGet("paid");
       const existing = paid.find(p => p.id === map.id);
       const rec = existing || { id: map.id, name: map.name };
       rec.name = map.name || rec.name || "клиентка";
       rec.until = until;
       rec.warned14 = false; rec.warned3 = false; rec.warned0 = false;
       rec.invoiceId = invId;
-      if (!existing) paid.push(rec);
-      await putJson("paid.json", paid);
+      await sbUpsert("paid", [rec]);
 
       const url = process.env.URL || "";
       await fetch("https://api.telegram.org/bot" + process.env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
