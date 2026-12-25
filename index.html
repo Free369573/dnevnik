@@ -1266,16 +1266,17 @@ window.__payCurrency = function(){ return cur; };
 })();
 /* ---- сворачивание клавиатуры ---- */
 (function(){
-  function hideKb(){
-    var a=document.activeElement;
-    if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.blur)a.blur();
-  }
   document.addEventListener('keydown',function(e){
-    if(e.key==='Enter')hideKb();
+    if(e.key!=='Enter')return;
+    var a=document.activeElement;
+    if(a&&a.tagName==='INPUT'&&a.blur)a.blur();
   });
   document.addEventListener('touchstart',function(e){
     var t=e.target;
-    if(t&&t.tagName!=='INPUT'&&t.tagName!=='TEXTAREA')hideKb();
+    if(t&&t.tagName!=='INPUT'&&t.tagName!=='TEXTAREA'){
+      var a=document.activeElement;
+      if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.blur)a.blur();
+    }
   },{passive:true});
 })();
 </script>
