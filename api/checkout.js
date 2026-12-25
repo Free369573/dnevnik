@@ -1,5 +1,4 @@
 import crypto from "crypto";
-import { put } from "@vercel/blob";
 
 function checkInitData(initData) {
   try {
@@ -10,6 +9,24 @@ function checkInitData(initData) {
     const sk = crypto.createHmac("sha256", "WebAppData").update(process.env.BOT_TOKEN).digest();
     return crypto.createHmac("sha256", sk).update(dc).digest("hex") === hash;
   } catch (e) { return false; }
+}
+
+// соответствие счёт → покупатель храним в Supabase (таблица invoices)
+async function sbUpsertInvoice(id, data) {
+  const r = await fetch(process.env.SUPABASE_URL + "/rest/v1/invoices", {
+    method: "POST",
+    headers: {
+      apikey: process.env.SUPABASE_KEY,
+      Authorization: "Bearer " + process.env.SUPABASE_KEY,
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates"
+    },
+    body: JSON.stringify([{ id: id, data: data }])
+  });
+  if (!r.ok) {
+    const t = await r.text();
+    throw new Error("Supabase " + r.status + ": " + t.slice(0, 200));
+  }
 }
 
 export default async function handler(req, res) {
@@ -31,9 +48,15 @@ export default async function handler(req, res) {
     const CURS = ['RUB','EUR','USD'];
     const currency = CURS.includes(req.body && req.body.currency) ? req.body.currency : 'RUB';
     const AMOUNTS = {
-      RUB: Number(process.env.LAVA_AMOUNT || 490),
-      EUR: Number(process.env.LAVA_AMOUNT_EUR || 5.54),
-      USD: Number(process.env.LAVA_AMOUNT_USD || 5.93)
+      RUB: product === "ezhe"
+        ? Number(process.env.LAVA_EJ_AMOUNT || 255)
+        : Number(process.env.LAVA_AMOUNT || 490),
+      EUR: product === "ezhe"
+        ? Number(process.env.LAVA_EJ_AMOUNT_EUR || process.env.LAVA_AMOUNT_EUR || 5.54)
+        : Number(process.env.LAVA_AMOUNT_EUR || 5.54),
+      USD: product === "ezhe"
+        ? Number(process.env.LAVA_EJ_AMOUNT_USD || process.env.LAVA_AMOUNT_USD || 5.93)
+        : Number(process.env.LAVA_AMOUNT_USD || 5.93)
     };
     const METHODS = {
       RUB: { card: "SMART_GLOCAL", sbp: "PAY2ME" },
@@ -78,8 +101,10 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: false, error: "Lava не создала счёт (" + r.status + ")" });
     }
     try {
-      await put("inv/" + invId, JSON.stringify({ id: tgId, name: name, gift: isGift, product: product }), { access: "private" });
-    } catch (e) { console.log("map save error:", e.message); }
+      await sbUpsertInvoice(invId, { id: tgId, name: name, gift: isGift, product: product });
+    } catch (e) {
+      console.log("invoice map save error:", e.message);
+    }
     return res.status(200).json({ ok: true, url: url });
   } catch (e) {
     return res.status(200).json({ ok: false, error: "Сеть недоступна: " + e.message });

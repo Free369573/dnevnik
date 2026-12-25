@@ -73,34 +73,41 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true });
       }
 
+      const product = map.product === "ezhe" ? "ezhe" : "dnevnik";
+      const pName = product === "ezhe" ? "ежедневник" : "дневник";
+
       // --- подарок: доступ получательнице активируется кодом ---
       if (map.gift) {
         let code = map.giftCode;
         if (!code) {
           code = "GIFT-" + crypto.randomBytes(4).toString("hex").toUpperCase();
-          await sbUpsert("invoices", [{ id: invId, data: { id: map.id, name: map.name, gift: true, giftCode: code } }]);
+          await sbUpsert("invoices", [{ id: invId, data: { id: map.id, name: map.name, gift: true, product: product, giftCode: code } }]);
         }
         await sbUpsert("gifts", [{ code: code, data: {
-          code: code, invoiceId: invId, buyerId: map.id, buyerName: map.name, activated: false
+          code: code, invoiceId: invId, buyerId: map.id, buyerName: map.name, product: product, activated: false
         } }]);
         await fetch("https://api.telegram.org/bot" + process.env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             chat_id: map.id,
-            text: map.name + ", подарок оплачен ✨\n\nКод для получательницы:\n" + code + "\n\nПередай его ей: она откроет дневник, вкладку «Витрина» и введёт код в блоке «Активировать подарок». Код одноразовый, 12 месяцев начнутся с месяца активации."
+            text: map.name + ", подарок оплачен ✨\n\nКод для получательницы:\n" + code + "\n\nПередай его ей: она откроет " + pName + ", вкладку «Витрина» и введёт код в блоке «Активировать подарок». Код одноразовый, 12 месяцев начнутся с месяца активации."
           })
         });
         return res.status(200).json({ ok: true });
       }
 
-      // --- обычная покупка: открываем доступ ---
+      // --- обычная покупка: открываем доступ нужному продукту ---
       const until = endPlus12(Date.now());
       const paid = await sbGet("paid");
       const existing = paid.find(p => p.id === map.id);
       const rec = existing || { id: map.id, name: map.name };
       rec.name = map.name || rec.name || "клиентка";
-      rec.until = until;
-      rec.warned14 = false; rec.warned3 = false; rec.warned0 = false;
+      if (product === "ezhe") {
+        rec.untilEz = until; // подписка ежедневника живёт отдельно от дневника
+      } else {
+        rec.until = until;
+        rec.warned14 = false; rec.warned3 = false; rec.warned0 = false;
+      }
       rec.invoiceId = invId;
       await sbUpsert("paid", [rec]);
 
@@ -109,8 +116,8 @@ module.exports = async function handler(req, res) {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           chat_id: map.id,
-          text: map.name + ", доступ к дневнику открыт ✨ Подписка на 12 месяцев — до " + pretty(until) + ". Продолжай практику!",
-          reply_markup: url ? { inline_keyboard: [[{ text: "📖 Мой дневник", web_app: { url } }]] } : undefined
+          text: map.name + ", доступ к " + pName + " открыт ✨ Подписка на 12 месяцев — до " + pretty(until) + ". Продолжай практику!",
+          reply_markup: url ? { inline_keyboard: [[{ text: product === "ezhe" ? "✨ Мой ежедневник" : "📖 Мой дневник", web_app: { url } }]] } : undefined
         })
       });
     }

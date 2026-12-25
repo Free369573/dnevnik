@@ -1,5 +1,4 @@
 import crypto from "crypto";
-import { get, put } from "@vercel/blob";
 
 function checkInitData(initData) {
   try {
@@ -12,27 +11,36 @@ function checkInitData(initData) {
   } catch (e) { return false; }
 }
 
-async function readBlobText(pathname) {
-  try {
-    const r = await get(pathname, { access: "private" });
-    let text;
-    const cands = [r && r.response, r && r.blob, r];
-    for (const c of cands) { if (c && typeof c.text === "function") { text = await c.text(); break; } }
-    if (text === undefined) {
-      const u = (r && (r.downloadUrl || r.url)) || "";
-      if (u) {
-        const r3 = await fetch(u, { headers: { Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}` } });
-        text = await r3.text();
-      }
-    }
-    return text || null;
-  } catch (e) { return null; }
+// --- Supabase (коды подарков и список оплат теперь живут здесь) ---
+const SB_URL = process.env.SUPABASE_URL;
+const SB_KEY = process.env.SUPABASE_KEY;
+
+function sbHeaders(extra = {}) {
+  return { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json", ...extra };
 }
 
-async function readPaid() {
-  const t = await readBlobText("paid.json");
-  if (!t) return [];
-  try { return JSON.parse(t); } catch (e) { return []; }
+async function sbGetGift(code) {
+  const r = await fetch(SB_URL + "/rest/v1/gifts?code=eq." + encodeURIComponent(code) + "&select=*", { headers: sbHeaders() });
+  const j = await r.json();
+  return Array.isArray(j) && j.length ? j[0].data : null;
+}
+
+async function sbGetPaid() {
+  const r = await fetch(SB_URL + "/rest/v1/paid?select=*", { headers: sbHeaders() });
+  const j = await r.json();
+  return Array.isArray(j) ? j : [];
+}
+
+async function sbUpsert(table, rows) {
+  const r = await fetch(SB_URL + "/rest/v1/" + table, {
+    method: "POST",
+    headers: sbHeaders({ Prefer: "resolution=merge-duplicates" }),
+    body: JSON.stringify(rows)
+  });
+  if (!r.ok) {
+    const t = await r.text();
+    throw new Error("Supabase " + table + " " + r.status + ": " + t.slice(0, 200));
+  }
 }
 
 export default async function handler(req, res) {
@@ -48,31 +56,35 @@ export default async function handler(req, res) {
     const code = String((req.body && req.body.code) || "").trim().toUpperCase();
     if (!code) return res.status(200).json({ ok: false, error: "Введите код подарка" });
 
-    let gift = null;
-    const giftText = await readBlobText("gifts/" + code);
-    try { gift = giftText ? JSON.parse(giftText) : null; } catch (e) {}
+    const gift = await sbGetGift(code);
     if (!gift) return res.status(200).json({ ok: false, error: "Код не найден — проверь написание" });
     if (gift.activated) return res.status(200).json({ ok: false, error: "Этот код уже активирован" });
+
+    const isEzhe = gift.product === "ezhe";
 
     // 12 месяцев от месяца активации: хвост месяца + 12 полных месяцев
     const MSK = 3 * 60 * 60 * 1000;
     const d = new Date(Date.now() + MSK);
     const until = new Date(Date.UTC(d.getUTCFullYear() + 1, d.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
 
-    const paid = await readPaid();
+    const paid = await sbGetPaid();
     const existing = paid.find(p => p.id === tgId);
     const rec = existing || { id: tgId, name: user.first_name || "клиентка" };
     rec.name = user.first_name || rec.name || "клиентка";
-    rec.until = (!existing || !existing.until || existing.until < until) ? until : existing.until;
-    rec.warned14 = false; rec.warned3 = false; rec.warned0 = false;
+    if (isEzhe) {
+      rec.untilEz = (!existing || !existing.untilEz || existing.untilEz < until) ? until : existing.untilEz;
+    } else {
+      rec.until = (!existing || !existing.until || existing.until < until) ? until : existing.until;
+      rec.warned14 = false; rec.warned3 = false; rec.warned0 = false;
+    }
     if (!existing) paid.push(rec);
-    await put("paid.json", JSON.stringify(paid), { access: "private", allowOverwrite: true });
+    await sbUpsert("paid", [rec]);
 
     gift.activated = true;
     gift.tgId = tgId;
     gift.tgName = rec.name;
     gift.activatedAt = new Date().toISOString();
-    await put("gifts/" + code, JSON.stringify(gift), { access: "private", allowOverwrite: true });
+    await sbUpsert("gifts", [{ code: code, data: gift }]);
 
     return res.status(200).json({ ok: true, until: until });
   } catch (e) {
