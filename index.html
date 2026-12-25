@@ -676,6 +676,14 @@ body.trial .trialbanner{display:block}
     <button type="button" class="pill mini" id="btn-activate">Активировать</button>
   </div>
 </div>
+<div class="card" style="border-color:var(--gold)">
+<h3>ЕЖЕДНЕВНИК ✦</h3>
+<p class="note">Планировщик на 12 месяцев: календарь с праздниками, задачи на каждый день с напоминаниями, заметки и разделы. Открывается здесь же, внутри приложения.</p>
+<p class="note" style="margin-top:6px">Доступ на 12 месяцев — 255 ₽</p>
+<button class="btn gold" id="btn-pay-ez" style="width:100%">Купить ежедневник ✦</button>
+<button class="btn small gold" id="btn-gift-ez" style="width:100%">Подарить ежедневник ✦</button>
+<button class="btn small gold" id="btn-open-ez" style="width:100%; display:none">Открыть ежедневник ✦</button>
+</div>
 <button class="btn gold" id="btn-donate">Благодарность Анне ♥</button>
 <button class="btn gold" id="btn-channel">Наш канал ✦</button>
 <button class="btn small gold" id="btn-ipaid" style="width:100%">Я оплатил(а) ✦</button>
@@ -738,6 +746,13 @@ try{
   hasAccess = paidIds.indexOf(myId) !== -1;
 }catch(e){ hasAccess = false; }
 if(!tg || !tg.initData) hasAccess = true;
+var ezAccess = false;
+try{
+  var paidRespEz = await fetch('https://dnevnik-swart.vercel.app/api/paid?product=ez');
+  var paidIdsEz = await paidRespEz.json();
+  ezAccess = paidIdsEz.indexOf(myId) !== -1;
+}catch(e){ ezAccess = false; }
+if(!tg || !tg.initData) ezAccess = true;
 // мягкое напоминание о сроке доступа — внизу страниц, без давления
 try{
   if(hasAccess && myId && tg && tg.initData){
