@@ -14,20 +14,16 @@ export default async function handler(req, res) {
       if (/^\/start/.test(msg.text)) {
         const url = process.env.URL || "";
         const photo = process.env.START_PHOTO || "";
-        const ezUrl = url ? url.replace(/\/+$/, "") + "/ezhednevnik.html" : "";
-
+       
         const caption = `Привет, ${name}! 💛
 
-Здесь тебя ждут два пространства:
-✨ Мой дневник — самопрограммирование: цели, практика, фокус.
-🗓 Ежедневник — планировщик на 12 месяцев: календарь, задачи, заметки.
+✨ Здесь живёт «Мой дневник» — самопрограммирование: цели, практика, фокус.
 
-Выбирай нужное на кнопках ниже — и начнём прямо сейчас. ✦`;
+Выбирай нужное на кнопке ниже — и начнём прямо сейчас. ✦
 
-        // Кнопки-приложения: дневник и ежедневник, каждая на своей строке.
+        // Кнопка-приложение.
         const keyboardRows = [];
         if (url) keyboardRows.push([{ text: "📖 Мой дневник", web_app: { url: url } }]);
-        if (ezUrl) keyboardRows.push([{ text: "🗓 Ежедневник", web_app: { url: ezUrl } }]);
         const reply_markup = keyboardRows.length ? { inline_keyboard: keyboardRows } : undefined;
 
         // С фото: красивая встреча картинкой. Без фото — обычный текст (запасной путь).
