@@ -1240,6 +1240,7 @@ b.type='button';
 b.className='cal-day'+(has?' has':'')+((has&&k===curSel)?' sel':'');
 b.textContent=d;
 if(has) b.addEventListener('click', function(){
+b.setAttribute('data-k',k);
 var kk=this.getAttribute('data-k');
 renderDay(kk===curSel ? null : kk);
 });
