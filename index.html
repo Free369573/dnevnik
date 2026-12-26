@@ -643,6 +643,7 @@ body.trial .trialbanner{display:block}
 <div class="cal-grid" id="cal-grid"></div>
 <p class="note" id="archempty" style="margin-top:10px">Здесь соберётся история ваших дней — каждая запись сохраняется на вашем устройстве.</p>
 </div>
+<p class="note" id="archmsg" style="display:none;text-align:center">В этот день записей нет ✦</p>
 <div id="archlist"></div>
 </section>
 <!-- ============ ВИТРИНА ============ -->
@@ -1239,11 +1240,13 @@ var b=document.createElement('button');
 b.type='button';
 b.className='cal-day'+(has?' has':'')+((has&&k===curSel)?' sel':'');
 b.textContent=d;
-if(has) b.addEventListener('click', function(){
-b.setAttribute('data-k',k);
-var kk=this.getAttribute('data-k');
-renderDay(kk===curSel ? null : kk);
-});
+(function(key){
+ b.addEventListener('click', function(){
+ var rec = days[key] && dayHasContent(days[key]);
+ renderDay(rec ? (key===curSel ? null : key) : null);
+ if(!rec) document.getElementById('archmsg').style.display='';
+ });
+})(k);
 grid.appendChild(b);
 }
 document.getElementById('archempty').style.display = hasAny() ? 'none' : '';
@@ -1272,8 +1275,18 @@ item.querySelector('.archhead').addEventListener('click', function(){ renderDay(
 list.appendChild(item);
 try{ item.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){}
 }
-document.getElementById('cal-prev').addEventListener('click', function(){ calCur.m--; if(calCur.m<0){calCur.m=11;calCur.y--;} renderCal(); });
-document.getElementById('cal-next').addEventListener('click', function(){ calCur.m++; if(calCur.m>11){calCur.m=0;calCur.y++;} renderCal(); });
+function goPrev(){ calCur.m--; if(calCur.m<0){calCur.m=11;calCur.y--;} renderCal(); document.getElementById('archmsg').style.display='none'; }
+function goNext(){ calCur.m++; if(calCur.m>11){calCur.m=0;calCur.y++;} renderCal(); document.getElementById('archmsg').style.display='none'; }
+document.getElementById('cal-prev').addEventListener('click', goPrev);
+document.getElementById('cal-next').addEventListener('click', goNext);
+(function(){
+ var card=document.getElementById('cal-card'), sx=0, sy=0;
+ card.addEventListener('touchstart', function(e){ sx=e.touches[0].clientX; sy=e.touches[0].clientY; }, {passive:true});
+ card.addEventListener('touchend', function(e){
+ var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+ if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5){ if(dx<0){goNext()}else{goPrev()} }
+ }, {passive:true});
+})();
 function fLabel(f){
 return {t_mood:'Состояние', t_gr:'Благодарности', t_future:'За то, чего ещё нет', t_state:'К точке В', t_step:'Шаг к целям', t_diff:'Делаю иначе', t_win:'Победа дня'}[f] || f;
 }
