@@ -190,6 +190,16 @@ border-radius:14px; padding:12px 14px; margin-top:10px;
 /* --- вкладка Точка Б --- */
 .btrow{display:flex; gap:8px; flex-wrap:wrap; margin:2px 0 4px}
 .pbcount{float:right; font-size:11px; letter-spacing:1px; color:var(--gold); border:1px solid var(--gold); border-radius:12px; padding:2px 9px; font-weight:400; font-family:'PT Serif', Georgia, serif; text-transform:none}
+/* --- архив-календарь --- */
+.cal-nav{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}
+.cal-nav button{background:none;border:1px solid var(--gold);color:var(--accent);border-radius:14px;font-family:'PT Serif',Georgia,serif;font-size:16px;padding:4px 16px}
+.cal-nav .cal-m{font-family:'Playfair Display',Georgia,serif;font-size:16px;color:var(--accent);letter-spacing:1px;text-transform:capitalize}
+.cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px;color:var(--muted);margin-bottom:4px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:'PT Serif',Georgia,serif;font-size:15px;padding:8px 0;text-align:center;min-height:38px}
+.cal-day.empty{background:transparent;border:none;pointer-events:none}
+.cal-day.has{border-color:var(--gold);color:var(--accent);font-weight:700}
+.cal-day.sel{background:var(--accent);color:#F6EFE4;border-color:var(--accent)}
 </style>
 <style>
 /* аккуратные кнопки — как на прошлой версии */
@@ -623,9 +633,15 @@ body.trial .trialbanner{display:block}
 <!-- ============ АРХИВ ============ -->
 <section id="tab-archive" style="display:none">
 
-<div class="card">
-<h3>Архив</h3>
-<p class="note" id="archempty">Здесь соберётся история ваших дней — каждая запись сохраняется на вашем устройстве.</p>
+<div class="card" id="cal-card">
+<div class="cal-nav">
+<button type="button" id="cal-prev">‹</button>
+<div class="cal-m" id="cal-month"></div>
+<button type="button" id="cal-next">›</button>
+</div>
+<div class="cal-week"><span>пн</span><span>вт</span><span>ср</span><span>чт</span><span>пт</span><span>сб</span><span>вс</span></div>
+<div class="cal-grid" id="cal-grid"></div>
+<p class="note" id="archempty" style="margin-top:10px">Здесь соберётся история ваших дней — каждая запись сохраняется на вашем устройстве.</p>
 </div>
 <div id="archlist"></div>
 </section>
@@ -1201,35 +1217,96 @@ toast('Спасибо! Напишите в службу заботы @Zabota_Mil
 setTimeout(function(){ openExternal('https://t.me/Zabota_Milana'); }, 2500);
 });
 document.getElementById('btn-trial-buy').addEventListener('click', function(){ switchTab('shop'); });
-// ---- архив ----
+// ---- архив: календарь ----
+var calCur=null, curSel=null;
 function renderArchive(){
-var list = document.getElementById('archlist');
-var keys = Object.keys(days).filter(function(k){ return Object.keys(days[k]).length; }).sort().reverse();
-document.getElementById('archempty').style.display = keys.length ? 'none' : '';
-list.innerHTML = '';
-keys.forEach(function(k){
-var d = days[k], rows = [];
+if(!calCur){ var n=new Date(); calCur={y:n.getFullYear(), m:n.getMonth()}; }
+renderDay(curSel);
+}
+function renderCal(){
+var y=calCur.y, m=calCur.m;
+document.getElementById('cal-month').textContent = new Date(y,m,1).toLocaleDateString('ru-RU',{month:'long', year:'numeric'});
+var grid = document.getElementById('cal-grid');
+grid.innerHTML='';
+var shift=(new Date(y,m,1).getDay()+6)%7;
+for(var i=0;i<shift;i++){ var e=document.createElement('div'); e.className='cal-day empty'; grid.appendChild(e); }
+var cnt=new Date(y,m+1,0).getDate();
+var pref=y+'-'+String(m+1).padStart(2,'0')+'-';
+for(var d=1; d<=cnt; d++){
+var k=pref+String(d).padStart(2,'0');
+var has=days[k] && dayHasContent(days[k]);
+var b=document.createElement('button');
+b.type='button';
+b.className='cal-day'+(has?' has':'')+((has&&k===curSel)?' sel':'');
+b.textContent=d;
+if(has) b.addEventListener('click', function(){
+var kk=this.getAttribute('data-k');
+renderDay(kk===curSel ? null : kk);
+});
+grid.appendChild(b);
+}
+document.getElementById('archempty').style.display = hasAny() ? 'none' : '';
+}
+function dayHasContent(d){
+if(d.t_mood) return true;
+return ['t_gr','t_future','t_state','t_step','t_diff','t_win'].some(function(f){ return d[f]; });
+}
+function hasAny(){
+return Object.keys(days).some(function(k){ return days[k] && dayHasContent(days[k]); });
+}
+function renderDay(k){
+curSel=k; renderCal();
+var list=document.getElementById('archlist');
+list.innerHTML='';
+if(!k) return;
+var d=days[k], rows=[];
 if(d.t_mood) rows.push('<p><b>Состояние:</b> '+esc(d.t_mood)+'</p>');
 ['t_gr','t_future','t_state','t_step','t_diff','t_win'].forEach(function(f){
 if(d[f]) rows.push('<p><b>'+fLabel(f)+':</b> '+esc(d[f])+'</p>');
 });
-if(!rows.length) return;
-var item = document.createElement('div');
-item.className = 'architem';
-item.innerHTML = '<button class="archhead">'+humanDate(k)+'<span>▾</span></button><div class="archbody">'+rows.join('')+'</div>';
-item.querySelector('.archhead').addEventListener('click', function(){ item.classList.toggle('open'); });
+var item=document.createElement('div');
+item.className='architem open';
+item.innerHTML='<button class="archhead">'+humanDate(k)+'<span>▾</span></button><div class="archbody">'+(rows.length?rows.join(''):'<p class="note">В этот день записей нет</p>')+'</div>';
+item.querySelector('.archhead').addEventListener('click', function(){ renderDay(null); });
 list.appendChild(item);
-});
+try{ item.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){}
 }
+document.getElementById('cal-prev').addEventListener('click', function(){ calCur.m--; if(calCur.m<0){calCur.m=11;calCur.y--;} renderCal(); });
+document.getElementById('cal-next').addEventListener('click', function(){ calCur.m++; if(calCur.m>11){calCur.m=0;calCur.y++;} renderCal(); });
 function fLabel(f){
 return {t_mood:'Состояние', t_gr:'Благодарности', t_future:'За то, чего ещё нет', t_state:'К точке В', t_step:'Шаг к целям', t_diff:'Делаю иначе', t_win:'Победа дня'}[f] || f;
 }
 function humanDate(k){
-var p = k.split('-');
+var p=k.split('-');
 return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString('ru-RU',{day:'numeric', month:'long', year:'numeric'});
 }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
+/* --- клавиатура: не закрывает поле ввода --- */
+(function(){
+var vv=window.visualViewport;
+function kbH(){ return vv ? Math.max(0, window.innerHeight - vv.height) : 0; }
+document.addEventListener('focusin', function(e){
+var el=e.target;
+if(!el.matches || !el.matches('input, textarea')) return;
+setTimeout(function(){
+document.body.style.paddingBottom = (kbH() + 140) + 'px';
+var nav=document.querySelector('nav');
+if(nav) nav.style.display='none';
+try{ el.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e2){}
+}, 350);
+});
+document.addEventListener('focusout', function(e){
+if(!e.target.matches || !e.target.matches('input, textarea')) return;
+setTimeout(function(){
+var act=document.activeElement;
+if(act && act.matches && act.matches('input, textarea')) return;
+document.body.style.paddingBottom='';
+var nav=document.querySelector('nav');
+if(nav) nav.style.display='';
+}, 150);
+});
+})();
 loadAll(); updCalc(); refreshHints(); updatePbCounts(); if(!hasAccess) document.body.classList.add('trial'); switchTab('about');
 })();
 </script>
