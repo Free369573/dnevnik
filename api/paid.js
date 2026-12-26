@@ -21,6 +21,7 @@ async function sbUpsert(table, rows) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
   const now = new Date(Date.now() + 3 * 60 * 60 * 1000); // Москва
   const todayKey = now.toISOString().slice(0, 10);
 
