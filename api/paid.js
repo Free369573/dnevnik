@@ -24,8 +24,10 @@ export default async function handler(req, res) {
   const now = new Date(Date.now() + 3 * 60 * 60 * 1000); // Москва
   const todayKey = now.toISOString().slice(0, 10);
 
-  // product=ez — ежедневник (поле untilEz), по умолчанию — дневник (поле until)
-  const product = req.query.product === "ez" ? "ez" : "diary";
+  // product=ez — ежедневник (untilEz), product=ds — игра «Разрыв сценариев» (untilDs),
+  // по умолчанию — дневник (until)
+  const qp = req.query.product;
+  const product = qp === "ez" ? "ez" : (qp === "ds" ? "ds" : "diary");
 
   // Добавление / продление доступа — только с секретным токеном
   if (req.query.token === process.env.ADMIN_TOKEN && req.query.action === "add") {
@@ -35,10 +37,12 @@ export default async function handler(req, res) {
     const name = req.query.name || "клиентка";
     const until = new Date(Date.now() + 3 * 60 * 60 * 1000 + days * 86400000).toISOString().slice(0, 10);
     try {
-      // upsert заменяет только переданные поля: until у дневника не сотрёт untilEz и наоборот
+      // upsert заменяет только переданные поля: until не сотрёт untilEz и untilDs
       const row = { id, name };
       if (product === "ez") {
         row.untilEz = until;
+      } else if (product === "ds") {
+        row.untilDs = until;
       } else {
         row.until = until;
         row.warned14 = false;
@@ -53,6 +57,6 @@ export default async function handler(req, res) {
 
   // Отдаём только активные id — без имён и дат
   const paid = await sbGet("paid");
-  const field = product === "ez" ? "untilEz" : "until";
+  const field = product === "ez" ? "untilEz" : product === "ds" ? "untilDs" : "until";
   res.status(200).json(paid.filter(p => (p[field] || "") >= todayKey).map(p => p.id));
 }
