@@ -1,12 +1,12 @@
 import crypto from "crypto";
 
-function checkInitData(initData) {
+function checkInitData(initData, botToken) {
   try {
     const params = new URLSearchParams(initData);
     const hash = params.get("hash");
     params.delete("hash");
     const dc = [...params.entries()].sort().map(p => p[0] + "=" + p[1]).join("\n");
-    const sk = crypto.createHmac("sha256", "WebAppData").update(process.env.BOT_TOKEN).digest();
+    const sk = crypto.createHmac("sha256", "WebAppData").update(botToken).digest();
     return crypto.createHmac("sha256", sk).update(dc).digest("hex") === hash;
   } catch (e) { return false; }
 }
@@ -32,9 +32,14 @@ async function sbUpsertInvoice(id, data) {
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "POST only" });
 
+  const p = (req.body && req.body.product) || "dnevnik";
+  const product = p === "ezhe" ? "ezhe" : (p === "ds" ? "ds" : "dnevnik");
+
+  // для ds подпись initData проверяем токеном бота игры
+  const botToken = product === "ds" ? (process.env.DS_BOT_TOKEN || process.env.BOT_TOKEN) : process.env.BOT_TOKEN;
   const initData = (req.body && req.body.initData) || "";
-  if (!checkInitData(initData)) {
-    return res.status(200).json({ ok: false, error: "Открой дневник внутри Telegram" });
+  if (!checkInitData(initData, botToken)) {
+    return res.status(200).json({ ok: false, error: product === "ds" ? "Открой игру внутри Telegram" : "Открой дневник внутри Telegram" });
   }
   let user = {};
   try { user = JSON.parse(new URLSearchParams(initData).get("user") || "{}"); } catch (e) {}
@@ -44,18 +49,23 @@ export default async function handler(req, res) {
 
   try {
     const isGift = !!(req.body && req.body.gift);
-    const product = (req.body && req.body.product) === "ezhe" ? "ezhe" : "dnevnik";
     const CURS = ['RUB','EUR','USD'];
     const currency = CURS.includes(req.body && req.body.currency) ? req.body.currency : 'RUB';
     const AMOUNTS = {
       RUB: product === "ezhe"
         ? Number(process.env.LAVA_EJ_AMOUNT || 255)
+        : product === "ds"
+        ? Number(process.env.LAVA_DS_AMOUNT || 199)
         : Number(process.env.LAVA_AMOUNT || 490),
       EUR: product === "ezhe"
         ? Number(process.env.LAVA_EJ_AMOUNT_EUR || process.env.LAVA_AMOUNT_EUR || 5.54)
+        : product === "ds"
+        ? Number(process.env.LAVA_DS_AMOUNT_EUR || 5)
         : Number(process.env.LAVA_AMOUNT_EUR || 5.54),
       USD: product === "ezhe"
         ? Number(process.env.LAVA_EJ_AMOUNT_USD || process.env.LAVA_AMOUNT_USD || 5.93)
+        : product === "ds"
+        ? Number(process.env.LAVA_DS_AMOUNT_USD || 5)
         : Number(process.env.LAVA_AMOUNT_USD || 5.93)
     };
     const METHODS = {
@@ -66,11 +76,18 @@ export default async function handler(req, res) {
     const m = (req.body && req.body.method) || "card";
     const provider = METHODS[currency][m] || METHODS[currency].card;
     const payMethod = provider === "PAY2ME" ? "SBP" : undefined;
-    const offerId = product === "ezhe"
+
+    // offerId: по продукту; для ds подарок — отдельный товар
+    const offerId = product === "ds"
+      ? (isGift ? process.env.LAVA_DS_GIFT_OFFER_ID : process.env.LAVA_DS_OFFER_ID)
+      : product === "ezhe"
       ? (process.env.LAVA_EJ_OFFER_ID || process.env.LAVA_OFFER_ID)
       : process.env.LAVA_OFFER_ID;
+
     const amount = AMOUNTS[currency];
-    const base = process.env.URL || "https://dnevnik-swart.vercel.app";
+    const base = product === "ds"
+      ? (process.env.URL_DS || "https://razryv-scenariy.vercel.app")
+      : (process.env.URL || "https://dnevnik-swart.vercel.app");
 
     const body = {
       email: tgId + "@dnevnik.bot",
