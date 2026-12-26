@@ -14,15 +14,16 @@ export default async function handler(req, res) {
       if (/^\/start/.test(msg.text)) {
         const url = process.env.URL || "";
         const photo = process.env.START_PHOTO || "";
-       
-        const caption = `Привет, ${name}! 💛
+        
+        const caption = `Привет, \${name}! 💛
 
 ✨ Здесь живёт «Мой дневник» — самопрограммирование: цели, практика, фокус.
 
 Выбирай нужное на кнопке ниже — и начнём прямо сейчас. ✦
+`;
 
-        // Кнопка-приложение.
-        const keyboardRows = [];
+// Кнопка-приложение.
+const keyboardRows = [];
         if (url) keyboardRows.push([{ text: "📖 Мой дневник", web_app: { url: url } }]);
         const reply_markup = keyboardRows.length ? { inline_keyboard: keyboardRows } : undefined;
 
