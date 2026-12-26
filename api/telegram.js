@@ -15,7 +15,7 @@ export default async function handler(req, res) {
         const url = process.env.URL || "";
         const photo = process.env.START_PHOTO || "";
         
-        const caption = `Привет, \${name}! 💛
+        const caption = `Привет, ${name}! 💛
 
 ✨ Здесь живёт «Мой дневник» — самопрограммирование: цели, практика, фокус.
 
