@@ -241,6 +241,11 @@ body::before {
 body.trial .paid-card{display:none}
 .trialbanner{display:none}
 body.trial .trialbanner{display:block}
+/* --- галерея витрины --- */
+.shotrow{display:flex; gap:10px; overflow-x:auto; padding:4px 2px 10px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch}
+.shot{flex:0 0 62%; scroll-snap-align:center; background:var(--card); border:1px solid var(--gold); border-radius:16px; overflow:hidden; box-shadow:0 6px 16px rgba(160,120,130,.10)}
+.shot img{width:100%; display:block}
+.shot p{font-size:12px; color:var(--muted); text-align:center; padding:8px 6px 0; margin:0}
 </style>
   <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
@@ -662,6 +667,16 @@ body.trial .trialbanner{display:block}
 <li>✦ «Архив» — весь твой путь по датам</li>
 </ul>
 <p class="note">Подписка на 12 месяцев. Оплата — на защищённой странице Lava.top, доступ открывается после подтверждения.</p>
+</div>
+<div class="card">
+<h3>Что внутри ✦</h3>
+<div class="shotrow">
+<div class="shot"><img src="dn-shot-pb.png" alt="Точка Б"><p>Точка Б — баланс шести сфер</p></div>
+<div class="shot"><img src="dn-shot-goals.png" alt="Цели"><p>Цели — год по всем сферам</p></div>
+<div class="shot"><img src="dn-shot-bonus.png" alt="Бонус"><p>Бонус ✦ — денежная ходьба</p></div>
+<div class="shot"><img src="dn-shot-cal.png" alt="Архив"><p>Архив — календарь вашего пути</p></div>
+</div>
+<button class="btn" id="btn-demo">Попробовать демо ✦</button>
 </div>
 <div class="card" style="text-align:center">
 <h3>Валюта оплаты</h3>
@@ -1218,6 +1233,7 @@ toast('Спасибо! Напишите в службу заботы @Zabota_Mil
 setTimeout(function(){ openExternal('https://t.me/Zabota_Milana'); }, 2500);
 });
 document.getElementById('btn-trial-buy').addEventListener('click', function(){ switchTab('shop'); });
+document.getElementById('btn-demo').addEventListener('click', function(){ switchTab('today'); });
 // ---- архив: календарь ----
 var calCur=null, curSel=null;
 function renderArchive(){
@@ -1321,7 +1337,7 @@ if(nav) nav.style.display='';
 }, 150);
 });
 })();
-loadAll(); updCalc(); refreshHints(); updatePbCounts(); if(!hasAccess) document.body.classList.add('trial'); switchTab('about');
+loadAll(); updCalc(); refreshHints(); updatePbCounts(); if(!hasAccess){ document.body.classList.add('trial'); switchTab('shop'); } else { switchTab('about'); }
 })();
 </script>
 <script>
