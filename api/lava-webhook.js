@@ -73,8 +73,13 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true });
       }
 
-      const product = map.product === "ezhe" ? "ezhe" : "dnevnik";
-      const pName = product === "ezhe" ? "ежедневник" : "дневник";
+      const product = map.product === "ezhe" ? "ezhe" : (map.product === "ds" ? "ds" : "dnevnik");
+      const pName = product === "ezhe" ? "ежедневник"
+        : product === "ds" ? "игру «Разрыв денежных сценариев»"
+        : "дневник";
+
+      // сообщения о ds шлёт бот игры
+      const botToken = product === "ds" ? (process.env.DS_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN) : process.env.TELEGRAM_BOT_TOKEN;
 
       // --- подарок: доступ получательнице активируется кодом ---
       if (map.gift) {
@@ -86,12 +91,15 @@ module.exports = async function handler(req, res) {
         await sbUpsert("gifts", [{ code: code, data: {
           code: code, invoiceId: invId, buyerId: map.id, buyerName: map.name, product: product, activated: false
         } }]);
-        await fetch("https://api.telegram.org/bot" + process.env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
+        const giftText = product === "ds"
+          ? map.name + ", подарок оплачен ✨\n\nКод для получательницы:\n" + code + "\n\nПередай его подруге: она откроет игру «Разрыв денежных сценариев», нажмёт «Начать игру» и введёт код в поле «Открыть по ключу». Код одноразовый, доступ откроется сразу после ввода."
+          : map.name + ", подарок оплачен ✨\n\nКод для получательницы:\n" + code + "\n\nПередай его ей: она откроет " + pName + (product === "ezhe" ? " — на странице покупки будет блок «Активировать подарок»" : ", вкладку «Витрина», и введёт код в блоке «Активировать подарок»") + ". Код одноразовый, 12 месяцев начнутся с месяца активации.";
+        const markup = product === "ds" && process.env.URL_DS
+          ? { inline_keyboard: [[{ text: "▶️ Начать игру", web_app: { url: process.env.URL_DS } }]] }
+          : undefined;
+        await fetch("https://api.telegram.org/bot" + botToken + "/sendMessage", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: map.id,
-            text: map.name + ", подарок оплачен ✨\n\nКод для получательницы:\n" + code + "\n\nПередай его ей: она откроет " + pName + (product === "ezhe" ? " — на странице покупки будет блок «Активировать подарок»" : ", вкладку «Витрина», и введёт код в блоке «Активировать подарок»") + ". Код одноразовый, 12 месяцев начнутся с месяца активации."
-          })
+          body: JSON.stringify({ chat_id: map.id, text: giftText, reply_markup: markup })
         });
         return res.status(200).json({ ok: true });
       }
@@ -104,6 +112,8 @@ module.exports = async function handler(req, res) {
       rec.name = map.name || rec.name || "клиентка";
       if (product === "ezhe") {
         rec.untilEz = until; // подписка ежедневника живёт отдельно от дневника
+      } else if (product === "ds") {
+        rec.untilDs = until; // доступ к игре живёт отдельно от дневника и ежедневника
       } else {
         rec.until = until;
         rec.warned14 = false; rec.warned3 = false; rec.warned0 = false;
@@ -111,14 +121,19 @@ module.exports = async function handler(req, res) {
       rec.invoiceId = invId;
       await sbUpsert("paid", [rec]);
 
-      const url = process.env.URL || "";
-      await fetch("https://api.telegram.org/bot" + process.env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
+      const text = product === "ds"
+        ? map.name + ", дело закрыто — дни 4–6 и финал открыты ✨ Улики ждут!"
+        : map.name + ", доступ к " + pName + " открыт ✨ Подписка на 12 месяцев — до " + pretty(until) + ". Продолжай практику!";
+      let markup;
+      if (product === "ds" && process.env.URL_DS) {
+        markup = { inline_keyboard: [[{ text: "▶️ Начать игру", web_app: { url: process.env.URL_DS } }]] };
+      } else {
+        const url = process.env.URL || "";
+        markup = url ? { inline_keyboard: [[{ text: product === "ezhe" ? "✨ Мой ежедневник" : "📖 Мой дневник", web_app: { url: product === "ezhe" ? url.replace(/\/+$/, "") + "/ezhednevnik.html" : url } }]] } : undefined;
+      }
+      await fetch("https://api.telegram.org/bot" + botToken + "/sendMessage", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: map.id,
-          text: map.name + ", доступ к " + pName + " открыт ✨ Подписка на 12 месяцев — до " + pretty(until) + ". Продолжай практику!",
-          reply_markup: url ? { inline_keyboard: [[{ text: product === "ezhe" ? "✨ Мой ежедневник" : "📖 Мой дневник", web_app: { url: product === "ezhe" ? url.replace(/\/+$/, "") + "/ezhednevnik.html" : url } }]] } : undefined
-        })
+        body: JSON.stringify({ chat_id: map.id, text: text, reply_markup: markup })
       });
     }
     // остальные события Lava (включая payment.failed) — молча
