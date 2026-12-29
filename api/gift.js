@@ -48,9 +48,14 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "POST only" });
+  const product = (req.body && req.body.product) === "qu" ? "qu" : "ds";
+  const botToken = product === "qu"
+    ? (process.env.VYHOD_BOT_TOKEN || process.env.BOT_TOKEN)
+    : (process.env.DS_BOT_TOKEN || process.env.BOT_TOKEN);
+  const openHint = product === "qu" ? "Открой квест внутри Telegram — там активация подарка." : "Открой игру внутри Telegram";
   const initData = (req.body && req.body.initData) || "";
-  if (!checkInitData(initData, process.env.DS_BOT_TOKEN || process.env.BOT_TOKEN)) {
-    return res.status(200).json({ ok: false, error: "Открой игру внутри Telegram" });
+  if (!checkInitData(initData, botToken)) {
+    return res.status(200).json({ ok: false, error: openHint });
   }
   let user = {};
   try { user = JSON.parse(new URLSearchParams(initData).get("user") || "{}"); } catch (e) {}
@@ -66,18 +71,25 @@ export default async function handler(req, res) {
     const g = rows[0].data || {};
     if (g.activated) return res.status(200).json({ ok: false, error: "Код уже использован" });
 
-    const until = plus12();
     const paid = await sbGet("paid");
     const existing = paid.find(p => p.id === tgId);
     const rec = existing || { id: tgId, name };
     rec.name = name;
-    rec.untilDs = until;
+    const resp = { ok: true };
+    if (product === "qu") {
+      rec.qu = true; // квест бессрочный: отметка без даты
+      resp.until = "навсегда";
+    } else {
+      const until = plus12();
+      rec.untilDs = until;
+      resp.until = pretty(until);
+    }
     await sbUpsert("paid", [rec]);
     await sbUpsert("gifts", [{ code: code, data: Object.assign({}, g, {
-      activated: true, activatedBy: tgId, activatedName: name, untilDs: until
+      activated: true, activatedBy: tgId, activatedName: name, product: product
     }) }]);
 
-    return res.status(200).json({ ok: true, until: pretty(until) });
+    return res.status(200).json(resp);
   } catch (e) {
     return res.status(200).json({ ok: false, error: "Сеть недоступна: " + e.message });
   }
