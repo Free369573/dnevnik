@@ -73,16 +73,20 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true });
       }
 
-      const product = map.product === "ezhe" ? "ezhe" : (map.product === "ds" ? "ds" : "dnevnik");
+      const product = map.product === "ezhe" ? "ezhe"
+        : (map.product === "ds" ? "ds" : (map.product === "qu" ? "qu" : "dnevnik"));
       const pName = product === "ezhe" ? "ежедневник"
         : product === "ds" ? "игру «Разрыв денежных сценариев»"
+        : product === "qu" ? "квест «Выход из денежной игры»"
         : "дневник";
 
-      // сообщения о ds шлёт бот игры
-      const botToken = product === "ds" ? (process.env.DS_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN) : process.env.TELEGRAM_BOT_TOKEN;
+      // сообщения о ds и qu шлёт бот соответствующего продукта
+      const botToken = product === "ds" ? (process.env.DS_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN)
+        : product === "qu" ? (process.env.VYHOD_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN)
+        : process.env.TELEGRAM_BOT_TOKEN;
 
-      // --- подарок: доступ получательнице активируется кодом ---
-      if (map.gift) {
+      // --- подарок: доступ получательнице активируется кодом (кроме квеста) ---
+      if (map.gift && product !== "qu") {
         let code = map.giftCode;
         if (!code) {
           code = "GIFT-" + crypto.randomBytes(4).toString("hex").toUpperCase();
@@ -105,17 +109,18 @@ module.exports = async function handler(req, res) {
       }
 
       // --- обычная покупка: открываем доступ нужному продукту ---
-      const until = endPlus12(Date.now());
       const paid = await sbGet("paid");
       const existing = paid.find(p => p.id === map.id);
       const rec = existing || { id: map.id, name: map.name };
       rec.name = map.name || rec.name || "клиентка";
       if (product === "ezhe") {
-        rec.untilEz = until; // подписка ежедневника живёт отдельно от дневника
+        rec.untilEz = endPlus12(Date.now()); // подписка ежедневника живёт отдельно от дневника
       } else if (product === "ds") {
-        rec.untilDs = until; // доступ к игре живёт отдельно от дневника и ежедневника
+        rec.untilDs = endPlus12(Date.now()); // доступ к игре живёт отдельно от дневника и ежедневника
+      } else if (product === "qu") {
+        rec.qu = true; // квест бессрочный: отметка без даты
       } else {
-        rec.until = until;
+        rec.until = endPlus12(Date.now());
         rec.warned14 = false; rec.warned3 = false; rec.warned0 = false;
       }
       rec.invoiceId = invId;
@@ -123,10 +128,14 @@ module.exports = async function handler(req, res) {
 
       const text = product === "ds"
         ? map.name + ", дело закрыто — дни 4–6 и финал открыты ✨ Улики ждут!"
-        : map.name + ", доступ к " + pName + " открыт ✨ Подписка на 12 месяцев — до " + pretty(until) + ". Продолжай практику!";
+        : product === "qu"
+        ? map.name + ", ключ получен — уровни 4–6 и финал открыты ✨ Квест бессрочный: возвращайся раз в 3–4 недели — каждый проход снимает следующий слой старых убеждений."
+        : map.name + ", доступ к " + pName + " открыт ✨ Подписка на 12 месяцев — до " + pretty(endPlus12(Date.now())) + ". Продолжай практику!";
       let markup;
       if (product === "ds" && process.env.URL_DS) {
         markup = { inline_keyboard: [[{ text: "▶️ Начать игру", web_app: { url: process.env.URL_DS } }]] };
+      } else if (product === "qu" && process.env.URL_QU) {
+        markup = { inline_keyboard: [[{ text: "▶️ Открыть квест", web_app: { url: process.env.URL_QU } }]] };
       } else {
         const url = process.env.URL || "";
         markup = url ? { inline_keyboard: [[{ text: product === "ezhe" ? "✨ Мой ежедневник" : "📖 Мой дневник", web_app: { url: product === "ezhe" ? url.replace(/\/+$/, "") + "/ezhednevnik.html" : url } }]] } : undefined;
