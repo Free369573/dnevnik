@@ -3,7 +3,7 @@ const SB_URL = process.env.SUPABASE_URL;
 const SB_KEY = process.env.SUPABASE_KEY;
 
 function sbHeaders(extra = {}) {
-  return { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json", ...extra };
+  return { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json", ...extra };
 }
 
 async function sbGet(table) {
@@ -26,9 +26,9 @@ export default async function handler(req, res) {
   const todayKey = now.toISOString().slice(0, 10);
 
   // product=ez — ежедневник (untilEz), product=ds — игра «Разрыв сценариев» (untilDs),
-  // по умолчанию — дневник (until)
+  // product=qu — квест «Выход из денежной игры» (qu, бессрочно), по умолчанию — дневник (until)
   const qp = req.query.product;
-  const product = qp === "ez" ? "ez" : (qp === "ds" ? "ds" : "diary");
+  const product = qp === "ez" ? "ez" : (qp === "ds" ? "ds" : (qp === "qu" ? "qu" : "diary"));
 
   // Добавление / продление доступа — только с секретным токеном
   if (req.query.token === process.env.ADMIN_TOKEN && req.query.action === "add") {
@@ -38,12 +38,14 @@ export default async function handler(req, res) {
     const name = req.query.name || "клиентка";
     const until = new Date(Date.now() + 3 * 60 * 60 * 1000 + days * 86400000).toISOString().slice(0, 10);
     try {
-      // upsert заменяет только переданные поля: until не сотрёт untilEz и untilDs
+      // upsert заменяет только переданные поля: until не сотрёт untilEz, untilDs и qu
       const row = { id, name };
       if (product === "ez") {
         row.untilEz = until;
       } else if (product === "ds") {
         row.untilDs = until;
+      } else if (product === "qu") {
+        row.qu = true;
       } else {
         row.until = until;
         row.warned14 = false;
@@ -58,6 +60,10 @@ export default async function handler(req, res) {
 
   // Отдаём только активные id — без имён и дат
   const paid = await sbGet("paid");
-  const field = product === "ez" ? "untilEz" : product === "ds" ? "untilDs" : "until";
-  res.status(200).json(paid.filter(p => (p[field] || "") >= todayKey).map(p => p.id));
+  if (product === "qu") {
+    res.status(200).json(paid.filter(p => p.qu === true).map(p => p.id));
+  } else {
+    const field = product === "ez" ? "untilEz" : product === "ds" ? "untilDs" : "until";
+    res.status(200).json(paid.filter(p => (p[field] || "") >= todayKey).map(p => p.id));
+  }
 }
