@@ -37,13 +37,18 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "POST only" });
 
   const p = (req.body && req.body.product) || "dnevnik";
-  const product = p === "ezhe" ? "ezhe" : (p === "ds" ? "ds" : "dnevnik");
+  const product = p === "ezhe" ? "ezhe" : (p === "ds" ? "ds" : (p === "qu" ? "qu" : "dnevnik"));
 
-  // для ds подпись initData проверяем токеном бота игры
-  const botToken = product === "ds" ? (process.env.DS_BOT_TOKEN || process.env.BOT_TOKEN) : process.env.BOT_TOKEN;
+  // для ds и qu подпись initData проверяем токеном их ботов
+  const botToken = product === "ds" ? (process.env.DS_BOT_TOKEN || process.env.BOT_TOKEN)
+    : product === "qu" ? (process.env.VYHOD_BOT_TOKEN || process.env.BOT_TOKEN)
+    : process.env.BOT_TOKEN;
+  const openHint = product === "ds" ? "Открой игру внутри Telegram"
+    : product === "qu" ? "Открой квест внутри Telegram"
+    : "Открой дневник внутри Telegram";
   const initData = (req.body && req.body.initData) || "";
   if (!checkInitData(initData, botToken)) {
-    return res.status(200).json({ ok: false, error: product === "ds" ? "Открой игру внутри Telegram" : "Открой дневник внутри Telegram" });
+    return res.status(200).json({ ok: false, error: openHint });
   }
   let user = {};
   try { user = JSON.parse(new URLSearchParams(initData).get("user") || "{}"); } catch (e) {}
@@ -52,7 +57,7 @@ export default async function handler(req, res) {
   if (!tgId) return res.status(200).json({ ok: false, error: "Не удалось определить пользователя" });
 
   try {
-    const isGift = !!(req.body && req.body.gift);
+    const isGift = !!(req.body && req.body.gift) && product !== "qu";
     const CURS = ['RUB','EUR','USD'];
     const currency = CURS.includes(req.body && req.body.currency) ? req.body.currency : 'RUB';
     const AMOUNTS = {
@@ -60,16 +65,22 @@ export default async function handler(req, res) {
         ? Number(process.env.LAVA_EJ_AMOUNT || 255)
         : product === "ds"
         ? Number(process.env.LAVA_DS_AMOUNT || 199)
+        : product === "qu"
+        ? Number(process.env.LAVA_QU_AMOUNT || 199)
         : Number(process.env.LAVA_AMOUNT || 490),
       EUR: product === "ezhe"
         ? Number(process.env.LAVA_EJ_AMOUNT_EUR || process.env.LAVA_AMOUNT_EUR || 5.54)
         : product === "ds"
         ? Number(process.env.LAVA_DS_AMOUNT_EUR || 5)
+        : product === "qu"
+        ? Number(process.env.LAVA_QU_AMOUNT_EUR || 5)
         : Number(process.env.LAVA_AMOUNT_EUR || 5.54),
       USD: product === "ezhe"
         ? Number(process.env.LAVA_EJ_AMOUNT_USD || process.env.LAVA_AMOUNT_USD || 5.93)
         : product === "ds"
         ? Number(process.env.LAVA_DS_AMOUNT_USD || 5)
+        : product === "qu"
+        ? Number(process.env.LAVA_QU_AMOUNT_USD || 5)
         : Number(process.env.LAVA_AMOUNT_USD || 5.93)
     };
     const METHODS = {
@@ -81,16 +92,19 @@ export default async function handler(req, res) {
     const provider = METHODS[currency][m] || METHODS[currency].card;
     const payMethod = provider === "PAY2ME" ? "SBP" : undefined;
 
-    // offerId: по продукту; для ds подарок — отдельный товар
     const offerId = product === "ds"
       ? (isGift ? process.env.LAVA_DS_GIFT_OFFER_ID : process.env.LAVA_DS_OFFER_ID)
       : product === "ezhe"
       ? (process.env.LAVA_EJ_OFFER_ID || process.env.LAVA_OFFER_ID)
+      : product === "qu"
+      ? process.env.LAVA_QU_OFFER_ID
       : process.env.LAVA_OFFER_ID;
 
     const amount = AMOUNTS[currency];
     const base = product === "ds"
       ? (process.env.URL_DS || "https://razryv-scenariy.vercel.app")
+      : product === "qu"
+      ? (process.env.URL_QU || "https://vyhod-quest.vercel.app")
       : (process.env.URL || "https://dnevnik-swart.vercel.app");
 
     const body = {
