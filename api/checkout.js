@@ -57,7 +57,7 @@ export default async function handler(req, res) {
   if (!tgId) return res.status(200).json({ ok: false, error: "Не удалось определить пользователя" });
 
   try {
-    const isGift = !!(req.body && req.body.gift) && product !== "qu";
+    const isGift = !!(req.body && req.body.gift);
     const CURS = ['RUB','EUR','USD'];
     const currency = CURS.includes(req.body && req.body.currency) ? req.body.currency : 'RUB';
     const AMOUNTS = {
@@ -97,7 +97,7 @@ export default async function handler(req, res) {
       : product === "ezhe"
       ? (process.env.LAVA_EJ_OFFER_ID || process.env.LAVA_OFFER_ID)
       : product === "qu"
-      ? process.env.LAVA_QU_OFFER_ID
+      ? (isGift ? (process.env.LAVA_QU_GIFT_OFFER_ID || process.env.LAVA_QU_OFFER_ID) : process.env.LAVA_QU_OFFER_ID)
       : process.env.LAVA_OFFER_ID;
 
     const amount = AMOUNTS[currency];
