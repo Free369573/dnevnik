@@ -85,8 +85,8 @@ module.exports = async function handler(req, res) {
         : product === "qu" ? (process.env.VYHOD_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN)
         : process.env.TELEGRAM_BOT_TOKEN;
 
-      // --- подарок: доступ получательнице активируется кодом (кроме квеста) ---
-      if (map.gift && product !== "qu") {
+      // --- подарок: доступ получательнице активируется кодом ---
+      if (map.gift) {
         let code = map.giftCode;
         if (!code) {
           code = "GIFT-" + crypto.randomBytes(4).toString("hex").toUpperCase();
@@ -97,9 +97,13 @@ module.exports = async function handler(req, res) {
         } }]);
         const giftText = product === "ds"
           ? map.name + ", подарок оплачен ✨\n\nКод для получательницы:\n" + code + "\n\nПередай его подруге: она откроет игру «Разрыв денежных сценариев», нажмёт «Начать игру» и введёт код в поле «Открыть по ключу». Код одноразовый, доступ откроется сразу после ввода."
+          : product === "qu"
+          ? map.name + ", подарок оплачен ✨\n\nКод для получательницы:\n" + code + "\n\nПередай его ей: она откроет квест «Выход из денежной игры», дойдёт до экрана «Ключ к выходу» и введёт код в блоке «Активировать подарок». Код одноразовый, доступ к квесту бессрочный."
           : map.name + ", подарок оплачен ✨\n\nКод для получательницы:\n" + code + "\n\nПередай его ей: она откроет " + pName + (product === "ezhe" ? " — на странице покупки будет блок «Активировать подарок»" : ", вкладку «Витрина», и введёт код в блоке «Активировать подарок»") + ". Код одноразовый, 12 месяцев начнутся с месяца активации.";
         const markup = product === "ds" && process.env.URL_DS
           ? { inline_keyboard: [[{ text: "▶️ Начать игру", web_app: { url: process.env.URL_DS } }]] }
+          : product === "qu" && process.env.URL_QU
+          ? { inline_keyboard: [[{ text: "🎁 Открыть квест", web_app: { url: process.env.URL_QU } }]] }
           : undefined;
         await fetch("https://api.telegram.org/bot" + botToken + "/sendMessage", {
           method: "POST", headers: { "Content-Type": "application/json" },
